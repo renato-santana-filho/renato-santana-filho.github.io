@@ -2,11 +2,11 @@
   const P = window.PROJECTS, TABS = window.TABS, PR = window.PROFILE;
   const $ = s => document.querySelector(s);
   const UI = {
-    pt: { search: "Buscar", present: "Apresentar", pause: "Pausar", presentTip: "Modo apresentação: passa os projetos automaticamente (atalho P)", sProjects: "projetos", sPubs: "publicações", sYears: "anos na área", trajectory: "Trajetória", tools: "Ferramentas", toolsHint: "· clique para filtrar",
-      paletteHelp: "↑↓ navegar · Enter abrir · Esc fechar · ←→ projetos · 1–5 abas · P apresentar · L idioma", ph: "Buscar projeto, tecnologia ou ano…",
+    pt: { search: "Buscar", present: "Apresentar", pause: "Pausar", presentTip: "Modo apresentação: passa os projetos automaticamente (atalho P)", themeTip: "Alternar tema claro / escuro (atalho T)", filterBy: "Filtro", clearFilter: "limpar", sProjects: "projetos", sPubs: "publicações", sYears: "anos na área", trajectory: "Trajetória", tools: "Ferramentas", toolsHint: "· clique para filtrar",
+      paletteHelp: "↑↓ navegar · Enter abrir · Esc fechar · ←→ projetos · 1–5 abas · P apresentar · T tema · L idioma", ph: "Buscar projeto, tecnologia ou ano…",
       problem: "Problema", solution: "Solução", role: "Meu papel", team: "Equipe", tech: "Tecnologias", of: "de", noFilter: "nenhum projeto com", extra: "Mais imagens", openNew: "abrir" },
-    en: { search: "Search", present: "Present", pause: "Pause", presentTip: "Presentation mode: auto-advances through projects (shortcut P)", sProjects: "projects", sPubs: "publications", sYears: "years in the field", trajectory: "Path", tools: "Tools", toolsHint: "· click to filter",
-      paletteHelp: "↑↓ move · Enter open · Esc close · ←→ projects · 1–5 tabs · P present · L language", ph: "Search project, technology or year…",
+    en: { search: "Search", present: "Present", pause: "Pause", presentTip: "Presentation mode: auto-advances through projects (shortcut P)", themeTip: "Toggle light / dark theme (shortcut T)", filterBy: "Filter", clearFilter: "clear", sProjects: "projects", sPubs: "publications", sYears: "years in the field", trajectory: "Path", tools: "Tools", toolsHint: "· click to filter",
+      paletteHelp: "↑↓ move · Enter open · Esc close · ←→ projects · 1–5 tabs · P present · T theme · L language", ph: "Search project, technology or year…",
       problem: "Problem", solution: "Solution", role: "My role", team: "Team", tech: "Technologies", of: "of", noFilter: "no project with", extra: "More images", openNew: "open" }
   };
   const GLYPH = {
@@ -18,7 +18,13 @@
     clock: '<svg viewBox="0 0 64 48"><rect x="6" y="14" width="52" height="28" rx="6"/><circle cx="21" cy="28" r="7"/><circle cx="43" cy="28" r="7"/><path d="M21 24v4l3 2M43 24v4l3 2M15 10h12M37 10h12"/></svg>'
   };
 
-  const st = { lang: localStorage.getItem("lang") || ((navigator.language || "pt").startsWith("pt") ? "pt" : "en"), tab: TABS[0].id, id: null, filter: null, cleanup: null, playing: false };
+  const st = { lang: localStorage.getItem("lang") || ((navigator.language || "pt").startsWith("pt") ? "pt" : "en"), theme: localStorage.getItem("theme") || "light", tab: TABS[0].id, id: null, filter: null, cleanup: null, playing: false, dir: 0 };
+  function applyTheme(th) {
+    st.theme = th; document.documentElement.dataset.theme = th;
+    localStorage.setItem("theme", th);
+    const mc = document.querySelector('meta[name="theme-color"]'); if (mc) mc.content = th === "dark" ? "#111318" : "#F2EEE5";
+  }
+  applyTheme(st.theme);
   const t = o => o == null ? "" : typeof o === "string" ? o : (o[st.lang] ?? o.pt);
   const ui = k => UI[st.lang][k];
   const inTab = tab => P.filter(p => p.tab === tab);
@@ -30,10 +36,11 @@
     document.documentElement.lang = st.lang === "en" ? "en" : "pt-BR";
     document.querySelectorAll("[data-i]").forEach(e => { const k = e.dataset.i; e.textContent = k === "name" ? PR.short : k === "role" ? t(PR.role) : k === "bio" ? t(PR.bio) : k === "present" ? ui(st.playing ? "pause" : "present") : ui(k) || ""; });
     $("#btnPlay").title = ui("presentTip");
+    $("#btnTheme").title = ui("themeTip");
     $("#paletteInput").placeholder = ui("ph");
     $("#timeline").innerHTML = PR.timeline.map(x => `<li><span>${x.y}</span>${t(x.t)}</li>`).join("");
     $("#links").innerHTML = PR.links.map(l => `<a href="${l.url}" target="_blank" rel="noopener">${l.label} ↗</a>`).join("");
-    renderSkills(); renderTabs(); renderThumbs(); if (st.id) renderProject(false);
+    renderSkills(); renderTabs(); renderFilterBar(); renderThumbs(); if (st.id) renderProject(false);
   }
   const skillLabel = s => st.lang === "en" && s === "Impressão 3D" ? "3D printing" : s;
   function renderSkills() {
@@ -42,15 +49,34 @@
   }
   $("#skills").addEventListener("click", e => {
     const b = e.target.closest(".chip"); if (!b) return; const s = b.dataset.s;
-    st.filter = st.filter === s ? null : s; renderSkills();
+    st.filter = st.filter === s ? null : s; renderSkills(); renderTabs(); renderFilterBar();
     if (st.filter) { const hit = P.find(p => p.tech.includes(st.filter)); if (hit && !inTab(st.tab).some(p => p.tech.includes(st.filter))) { select(hit.id); return; } }
     renderThumbs();
   });
+  function renderFilterBar() {
+    const fb = $("#filterBar"); if (!fb) return;
+    if (!st.filter) { fb.hidden = true; fb.innerHTML = ""; return; }
+    const hits = P.filter(p => p.tech.includes(st.filter)).length;
+    fb.hidden = false;
+    fb.innerHTML = `<span>${ui("filterBy")}: <b>${skillLabel(st.filter)}</b> · ${hits}</span><button type="button" title="${ui("clearFilter")}">×</button>`;
+    fb.querySelector("button").onclick = () => { st.filter = null; renderSkills(); renderTabs(); renderFilterBar(); renderThumbs(); };
+  }
 
   /* ── abas e miniaturas ── */
-  function renderTabs() {
-    $("#tabs").innerHTML = TABS.map(tb => `<button class="tab${tb.id === st.tab ? " on" : ""}" role="tab" data-tab="${tb.id}"><span class="full">${t(tb.label)}</span><span class="short">${t(tb.short)}</span><em>${inTab(tb.id).length}</em></button>`).join("");
+  function moveTabPill() {
+    const tabs = $("#tabs"), pill = tabs && tabs.querySelector(".tab-pill"), on = tabs && tabs.querySelector(".tab.on");
+    if (!pill || !on) return;
+    pill.style.width = on.offsetWidth + "px";
+    pill.style.transform = `translateX(${on.offsetLeft}px)`;
   }
+  function renderTabs() {
+    $("#tabs").innerHTML = `<i class="tab-pill" aria-hidden="true"></i>` + TABS.map(tb => {
+      const hasHit = st.filter && inTab(tb.id).some(p => p.tech.includes(st.filter));
+      return `<button class="tab${tb.id === st.tab ? " on" : ""}${hasHit ? " has-hit" : ""}" role="tab" data-tab="${tb.id}"><span class="full">${t(tb.label)}</span><span class="short">${t(tb.short)}</span><em>${inTab(tb.id).length}</em>${hasHit ? '<i class="dot" aria-hidden="true"></i>' : ""}</button>`;
+    }).join("");
+    requestAnimationFrame(moveTabPill);
+  }
+  window.addEventListener("resize", moveTabPill);
   $("#tabs").addEventListener("click", e => { const b = e.target.closest(".tab"); if (b) setTab(b.dataset.tab); });
   function setTab(id, pick = true) {
     if (st.tab === id && !pick) return; st.tab = id; renderTabs(); renderThumbs();
@@ -84,7 +110,7 @@
     $("#stageNote").textContent = t(p.stage.note) || "";
     // palco
     if (st.cleanup) { try { st.cleanup(); } catch (e) {} st.cleanup = null; }
-    const stage = $("#stage"); stage.innerHTML = ""; const layer = document.createElement("div"); layer.className = "layer"; stage.appendChild(layer);
+    const stage = $("#stage"); stage.innerHTML = ""; const layer = document.createElement("div"); layer.className = "layer" + (st.dir > 0 ? " dir-next" : st.dir < 0 ? " dir-prev" : ""); st.dir = 0; stage.appendChild(layer);
     try { st.cleanup = window.STAGES[p.stage.type](layer, p, ctx); } catch (e) { console.error(e); }
     // imagens extras
     const ex = p.stage.extra || [];
@@ -104,8 +130,8 @@
   }
   $("#stageExtra").addEventListener("click", e => { const b = e.target.closest("button"); if (b) ctx.zoom(b.dataset.src); });
   $("#lightbox").addEventListener("click", () => $("#lightbox").hidden = true);
-  function step(d) { const list = inTab(st.tab), i = list.findIndex(p => p.id === st.id); select(list[(i + d + list.length) % list.length].id); }
-  function stepGlobal(d) { const i = P.findIndex(p => p.id === st.id); select(P[(i + d + P.length) % P.length].id); }
+  function step(d) { st.dir = d; const list = inTab(st.tab), i = list.findIndex(p => p.id === st.id); select(list[(i + d + list.length) % list.length].id); }
+  function stepGlobal(d) { st.dir = d; const i = P.findIndex(p => p.id === st.id); select(P[(i + d + P.length) % P.length].id); }
   $("#prev").onclick = () => step(-1); $("#next").onclick = () => step(1);
   $("[data-home]").addEventListener("click", e => { e.preventDefault(); select(P[0].id); });
 
@@ -121,6 +147,7 @@
     playT = requestAnimationFrame(loop);
   }
   $("#btnPlay").onclick = () => play(!st.playing);
+  $("#btnTheme").onclick = () => { applyTheme(st.theme === "dark" ? "light" : "dark"); };
   $("#btnLang").onclick = () => { st.lang = st.lang === "pt" ? "en" : "pt"; localStorage.setItem("lang", st.lang); renderStatic(); };
 
   /* ── busca (Ctrl+K) ── */
@@ -156,6 +183,7 @@
     else if (e.key === "ArrowUp") { e.preventDefault(); const i = TABS.findIndex(x => x.id === st.tab); setTab(TABS[(i - 1 + TABS.length) % TABS.length].id); }
     else if (/^[1-9]$/.test(e.key) && TABS[+e.key - 1]) setTab(TABS[+e.key - 1].id);
     else if (e.key.toLowerCase() === "p") play(!st.playing);
+    else if (e.key.toLowerCase() === "t") $("#btnTheme").click();
     else if (e.key.toLowerCase() === "l") $("#btnLang").click();
   });
 

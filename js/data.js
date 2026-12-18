@@ -63,7 +63,7 @@ window.PROJECTS = [
     tech: ["Arduino"],
     links: [{ label: { pt: "Capítulo · Springer IFMBE 2025", en: "Chapter · Springer IFMBE 2025" }, url: "https://doi.org/10.1007/978-3-031-93646-3_26" }],
     thumb: { kind: "icon", glyph: "cane" },
-    stage: { type: "canvas", anim: "cane", note: { pt: "Curvas redesenhadas a partir do gráfico do relatório", en: "Curves redrawn from the report's chart" } }
+    stage: { type: "canvas", anim: "cane", note: { pt: "Simulação interativa dos sensores superior e inferior · alterne os obstáculos acima", en: "Interactive upper & lower sensor simulation · switch obstacles above" } }
   },
   {
     id: "mouse", tab: "saude", year: "2022",
@@ -151,6 +151,19 @@ window.PROJECTS = [
 
   /* ───────── APPS ───────── */
   {
+    id: "monstrinhos", tab: "apps", year: "2026",
+    title: { pt: "Contas dos monstrinhos", en: "Bill monsters widget" },
+    tagline: { pt: "Widget de iPhone que fica de mau humor perto do vencimento", en: "iPhone widget that gets grumpy as bills come due" },
+    problem: { pt: "Lembretes de conta comuns são fáceis de ignorar, e uma multa por atraso foi o empurrão para algo mais visível.", en: "Plain bill reminders are easy to ignore, and a late fee prompted something more visible." },
+    solution: { pt: "Dois personagens, um para as contas do dia 10 e outro para as do dia 23, mudam de humor conforme o prazo encurta. Tocar na conta marca como paga. Arraste o controle para ver.", en: "Two characters, one for bills due on the 10th and one for the 23rd, change mood as the deadline nears. Tapping a bill marks it paid. Drag the slider to see." },
+    role: { pt: "Autor", en: "Author" },
+    team: { pt: "Individual · imagens geradas com IA a partir de esboços", en: "Individual · AI-generated images from sketches" },
+    tech: ["Web"],
+    links: [],
+    thumb: { kind: "img", src: I + "monstros/D1-forte.webp", contain: true },
+    stage: { type: "widget", note: { pt: "Clique no monstrinho para ver a reação · clique no selo para marcar como paga · arraste o dia", en: "Click a monster to see its reaction · click the badge to mark paid · drag the day" } }
+  },
+  {
     id: "cardapios", tab: "apps", year: "2026",
     title: { pt: "Cardápios digitais", en: "Digital menus" },
     tagline: { pt: "Cardápios interativos para pequenos negócios de comida", en: "Interactive menus for small food businesses" },
@@ -213,19 +226,6 @@ window.PROJECTS = [
     stage: { type: "devices", items: [
       { frame: "phone", src: I + "insp-login.webp", bare: true }, { frame: "phone", src: I + "insp-assinatura.webp", bare: true }, { frame: "tablet", src: I + "insp-rondas.webp" }
     ] }
-  },
-  {
-    id: "monstrinhos", tab: "apps", year: "2026",
-    title: { pt: "Contas dos monstrinhos", en: "Bill monsters widget" },
-    tagline: { pt: "Widget de iPhone que fica de mau humor perto do vencimento", en: "iPhone widget that gets grumpy as bills come due" },
-    problem: { pt: "Lembretes de conta comuns são fáceis de ignorar, e uma multa por atraso foi o empurrão para algo mais visível.", en: "Plain bill reminders are easy to ignore, and a late fee prompted something more visible." },
-    solution: { pt: "Dois personagens, um para as contas do dia 10 e outro para as do dia 23, mudam de humor conforme o prazo encurta. Tocar na conta marca como paga. Arraste o controle para ver.", en: "Two characters, one for bills due on the 10th and one for the 23rd, change mood as the deadline nears. Tapping a bill marks it paid. Drag the slider to see." },
-    role: { pt: "Autor", en: "Author" },
-    team: { pt: "Individual · imagens geradas com IA a partir de esboços", en: "Individual · AI-generated images from sketches" },
-    tech: ["Web"],
-    links: [],
-    thumb: { kind: "img", src: I + "monstros/D1-forte.webp", contain: true },
-    stage: { type: "widget", note: { pt: "Clique no monstrinho para ver a reação · clique no selo para marcar como paga · arraste o dia", en: "Click a monster to see its reaction · click the badge to mark paid · drag the day" } }
   },
 
   /* ───────── HARDWARE ───────── */
