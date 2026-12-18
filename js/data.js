@@ -4,6 +4,7 @@ window.PROFILE = {
   name: "Renato Souza Santana Filho",
   short: "Renato Souza Santana Filho",
   role: { pt: "Engenheiro biomédico · Mestrando na Universidade Federal de Uberlândia (UFU)", en: "Biomedical engineer · MSc student at Federal University of Uberlândia (UFU)" },
+  roleShort: { pt: "Engenheiro biomédico · Mestrando na UFU", en: "Biomedical engineer · MSc student at UFU" },
   bio: {
     pt: "Trabalho entre hardware, modelagem 3D, sinais biomédicos e aplicativos. No mestrado, desenvolvo um sistema de predição de quedas em idosos com IA e monitoramento de sinais vitais.",
     en: "I work across hardware, 3D modeling, biomedical signals and apps. In my MSc I am building a fall-prediction system for older adults using AI and vital-sign monitoring."

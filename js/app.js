@@ -34,7 +34,7 @@
   /* ── textos fixos ── */
   function renderStatic() {
     document.documentElement.lang = st.lang === "en" ? "en" : "pt-BR";
-    document.querySelectorAll("[data-i]").forEach(e => { const k = e.dataset.i; e.textContent = k === "name" ? PR.short : k === "role" ? t(PR.role) : k === "bio" ? t(PR.bio) : k === "present" ? ui(st.playing ? "pause" : "present") : ui(k) || ""; });
+    document.querySelectorAll("[data-i]").forEach(e => { const k = e.dataset.i; if (k === "role") { e.innerHTML = `<span class="r-full">${t(PR.role)}</span><span class="r-short">${t(PR.roleShort || PR.role)}</span>`; return; } e.textContent = k === "name" ? PR.short : k === "role" ? t(PR.role) : k === "bio" ? t(PR.bio) : k === "present" ? ui(st.playing ? "pause" : "present") : ui(k) || ""; });
     $("#btnPlay").title = ui("presentTip");
     $("#btnTheme").title = ui("themeTip");
     $("#paletteInput").placeholder = ui("ph");

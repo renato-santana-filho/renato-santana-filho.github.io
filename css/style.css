@@ -405,3 +405,15 @@ body.playing .progress{opacity:1}
   .sheet .links-out a{padding:7px 11px}
   .tagline{line-height:1.25}
 }
+
+.r-short{display:none}
+@media (max-width:1023px),(max-height:620px){
+  .r-full{display:none}.r-short{display:inline}
+  .brand-text small{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.3}
+}
+@media (max-width:400px){
+  .brand-mark{display:none}
+  #btnSearch,#btnPlay,#btnTheme{width:32px;height:32px}
+  .top-actions{gap:4px}
+  .lang{height:32px}.lang span{padding:5px 6px;font-size:10px}
+}
