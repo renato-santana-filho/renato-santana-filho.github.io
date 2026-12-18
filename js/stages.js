@@ -193,6 +193,19 @@
   /* ───────── tipos de palco ───────── */
   S.canvas = (layer, p, ctx) => ANIM[p.stage.anim](layer, p, ctx);
 
+  /* vários modos no mesmo projeto (ex.: Sinais | App | Painel) */
+  S.multi = (layer, p, ctx) => {
+    const modes = p.stage.modes, bar = $("div", "modes"), host = $("div", "mode-host"); let cur = 0, stop = null;
+    const note = document.getElementById("stageNote");
+    const show = i => { cur = i; if (stop) { try { stop(); } catch (e) {} } host.innerHTML = ""; const sub = $("div", "layer"); host.appendChild(sub);
+      const m = modes[i], fake = Object.assign({}, p, { stage: m.stage }); stop = S[m.stage.type](sub, fake, ctx);
+      [...bar.children].forEach((b, k) => b.classList.toggle("on", k === i)); if (note) note.textContent = ctx.t(m.stage.note || m.note) || ""; };
+    modes.forEach((m, i) => { const b = $("button", "", ctx.t(m.label)); b.onclick = () => { clearInterval(iv); show(i); }; bar.appendChild(b); });
+    layer.append(host, bar); show(0);
+    const iv = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : setInterval(() => { if (!document.body.classList.contains("playing")) show((cur + 1) % modes.length); }, 9000);
+    return () => { clearInterval(iv); stop && stop(); };
+  };
+
   S.gallery = (layer, p, ctx) => {
     const imgs = p.stage.images, box = $("div", "fit slides" + (p.stage.spin ? " spin" : ""));
     imgs.forEach((src, i) => { const im = $("img"); im.src = src; im.alt = ctx.t(p.title); im.loading = "lazy"; if (!i) im.className = "on"; im.onclick = () => ctx.zoom(src); box.appendChild(im); });
@@ -238,7 +251,7 @@
     const items = p.stage.items, slides = [];
     for (let i = 0; i < items.length;) { if (items[i].frame === "phone" && items[i + 1] && items[i + 1].frame === "phone") { slides.push([items[i], items[i + 1]]); i += 2; } else { slides.push([items[i]]); i++; } }
     const box = $("div", "devices"); layer.appendChild(box);
-    const els = slides.map(sl => sl.map(it => { const d = $("div", `dev ${it.frame}${it.bare ? " bare" : ""} off`, `<div><img src="${it.src}" alt=""></div>`); d.onclick = () => ctx.zoom(it.src); box.appendChild(d); return d; }));
+    const els = slides.map(sl => sl.map(it => { const d = $("div", `dev ${it.frame}${it.bare ? " bare" : ""}${it.dark ? " dark" : ""} off`, `<div><img src="${it.src}" alt=""></div>`); d.onclick = () => ctx.zoom(it.src); box.appendChild(d); return d; }));
     let i = 0; const dots = $("div", "dots"); slides.forEach((_, j) => { const b = $("button"); b.onclick = () => go(j); dots.appendChild(b); }); if (slides.length > 1) layer.appendChild(dots);
     const go = j => { i = j; els.forEach((g2, k) => g2.forEach((d, m) => { d.classList.toggle("off", k !== i); d.style.transform = k === i ? `rotateY(${g2.length > 1 ? (m ? -8 : 8) : 0}deg)` : ""; })); [...dots.children].forEach((e, k) => e.classList.toggle("on", k === i)); };
     go(0); const iv = slides.length > 1 && !reduce ? setInterval(() => go((i + 1) % slides.length), 3800) : 0;

@@ -2,13 +2,14 @@
    Campos de texto aceitam {pt, en}. stage.type: gallery | compare | devices | live | canvas | hotspots | widget | pubs */
 window.PROFILE = {
   name: "Renato Souza Santana Filho",
-  short: "Renato Filho",
+  short: "Renato Souza Santana Filho",
   role: { pt: "Engenheiro biomédico · Mestrando na UFU", en: "Biomedical engineer · MSc student at UFU" },
   bio: {
     pt: "Trabalho entre hardware, modelagem 3D, sinais biomédicos e aplicativos. No mestrado, desenvolvo um sistema de predição de quedas em idosos com IA e monitoramento de sinais vitais.",
     en: "I work across hardware, 3D modeling, biomedical signals and apps. In my MSc I am building a fall-prediction system for older adults using AI and vital-sign monitoring."
   },
   links: [
+    { label: "LinkedIn", url: "https://www.linkedin.com/in/renatosantanafilho/" },
     { label: "Lattes", url: "https://busca-cv-lattes.cnpq.br/curriculo/0408104432461045" },
     { label: "GitHub", url: "https://github.com/renato-santana-filho" }
   ],
@@ -45,7 +46,11 @@ window.PROJECTS = [
     tech: ["Android", "Supabase", "Python", "BLE"],
     links: [],
     thumb: { kind: "icon", glyph: "pulse" },
-    stage: { type: "canvas", anim: "vitals", note: { pt: "Sinais sintéticos, só para ilustrar", en: "Synthetic signals, for illustration" } }
+    stage: { type: "multi", modes: [
+      { label: { pt: "Sinais", en: "Signals" }, stage: { type: "canvas", anim: "vitals", note: { pt: "Sinais sintéticos, só para ilustrar", en: "Synthetic signals, for illustration" } } },
+      { label: { pt: "App", en: "App" }, stage: { type: "devices", items: [{ frame: "phone", src: I + "aegis-app-inicio.webp", bare: true }, { frame: "phone", src: I + "aegis-app-sessao.webp" }] }, note: { pt: "App Android: conexão com o relógio e sessão guiada do protocolo", en: "Android app: watch connection and guided protocol session" } },
+      { label: { pt: "Painel", en: "Dashboard" }, stage: { type: "devices", items: [{ frame: "tablet", src: I + "aegis-painel-familiar.webp", dark: true }, { frame: "tablet", src: I + "aegis-painel-operador.webp", dark: true }] }, note: { pt: "Painel web: modo familiar e modo operador (dados de teste)", en: "Web dashboard: family and operator modes (test data)" } }
+    ] }
   },
   {
     id: "bengala", tab: "saude", year: "2024",
@@ -137,7 +142,7 @@ window.PROJECTS = [
     title: { pt: "Cardápios digitais", en: "Digital menus" },
     tagline: { pt: "Cardápios interativos para pequenos negócios de comida", en: "Interactive menus for small food businesses" },
     problem: { pt: "Docerias e confeitarias pequenas vendem pelo WhatsApp com fotos soltas e preços desatualizados.", en: "Small bakeries sell over WhatsApp with scattered photos and outdated prices." },
-    solution: { pt: "Dois modelos prontos: o simples, que soma o pedido e envia pelo WhatsApp, e o premium, com sacola, busca e painel da loja. Fotos padronizadas e carregamento rápido no celular.", en: "Two ready-made templates: the simple one totals the order and sends it via WhatsApp; the premium one adds a bag, search and a store dashboard. Standardized photos, fast on mobile." },
+    solution: { pt: "Dois modelos prontos: o simples, que soma o pedido e envia pelo WhatsApp, e o premium, com sacola, busca e painel de pedidos da loja (miniatura abaixo do celular). Fotos padronizadas e carregamento rápido no celular.", en: "Two ready-made templates: the simple one totals the order and sends it via WhatsApp; the premium one adds a bag, search and a store dashboard. Standardized photos, fast on mobile." },
     role: { pt: "Criador — negócio próprio", en: "Founder — own business" },
     team: { pt: "Individual", en: "Individual" },
     tech: ["Web"],
@@ -146,7 +151,7 @@ window.PROJECTS = [
       { label: { pt: "Doce Premium ao vivo", en: "Doce Premium live" }, url: "https://menudigitalbr.github.io/cardapio-premium/" }
     ],
     thumb: { kind: "img", src: I + "cardapio-premium-shot.webp" },
-    stage: { type: "live", frame: "phone", variants: [
+    stage: { type: "live", frame: "phone", extra: [I + "cardapio-premium-painel.webp"], variants: [
       { label: "Doce Exemplo", url: "https://menudigitalbr.github.io/cardapio/", shot: I + "cardapio-exemplo-shot.webp" },
       { label: "Doce Premium", url: "https://menudigitalbr.github.io/cardapio-premium/", shot: I + "cardapio-premium-shot.webp" }
     ] }

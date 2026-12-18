@@ -96,7 +96,7 @@
       <div class="role"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg><div><b>${ui("role")}: ${t(p.role)}</b>${t(p.team)}</div></div>
       ${p.tech.length ? `<div><h4>${ui("tech")}</h4><div class="tech">${p.tech.map(s => `<span class="chip">${s}</span>`).join("")}</div></div>` : ""}
       <div class="links-out">${p.links.map(l => `<a href="${l.url}" ${l.url.startsWith("#") ? "" : 'target="_blank" rel="noopener"'}><span>${t(l.label)}</span><span>${l.url.startsWith("#") ? "→" : "↗"}</span></a>`).join("")}</div>`;
-    document.title = `${t(p.title)} · Renato Filho`;
+    document.title = `${t(p.title)} · Renato Souza Santana Filho`;
   }
   $("#stageExtra").addEventListener("click", e => { const b = e.target.closest("button"); if (b) ctx.zoom(b.dataset.src); });
   $("#lightbox").addEventListener("click", () => $("#lightbox").hidden = true);
