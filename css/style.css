@@ -84,7 +84,7 @@ html[lang="pt-BR"] .lang span:first-child,html[lang="en"] .lang span:last-child{
 .chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
 .chip.dim{opacity:.4}
 .links{display:flex;gap:6px}
-.links a{flex:1;text-align:center;text-decoration:none;font-size:12.5px;font-weight:600;padding:7px;border-radius:10px;background:var(--ink);color:var(--paper);transition:.2s}
+.links a{flex:1;text-align:center;text-decoration:none;font-size:12px;font-weight:600;padding:7px 4px;white-space:nowrap;border-radius:10px;background:var(--ink);color:var(--paper);transition:.2s}
 .links a:hover{background:var(--accent)}
 
 /* ── stage ──────────────────────────── */
