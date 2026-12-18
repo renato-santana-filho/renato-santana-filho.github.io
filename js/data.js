@@ -20,7 +20,7 @@ window.PROFILE = {
     { y: "2025–26", t: { pt: "Raft3D · coordenação de projetos em CAD", en: "Raft3D · CAD project coordination" } },
     { y: "2026–", t: { pt: "Mestrado · predição de quedas (CAPES)", en: "MSc · fall prediction (CAPES)" } }
   ],
-  skills: ["Inventor", "Fusion 360", "SolidWorks", "Onshape", "Meshmixer", "Blender", "Impressão 3D", "KiCad", "EasyEDA", "STM32", "ESP32", "Arduino", "Python", "R", "Android", "Supabase", "Flutter", "Firebase", "Web", "LaTeX", "Office 365"]
+  skills: ["Inventor", "Fusion 360", "SolidWorks", "Onshape", "Meshmixer", "Blender", "Impressão 3D", "KiCad", "EasyEDA", "STM32", "ESP32", "Arduino", "Python", "R", "Android", "Supabase", "Flutter", "Firebase", "Web", "LaTeX"]
 };
 
 window.TABS = [
@@ -242,13 +242,13 @@ window.PROJECTS = [
     team: { pt: "Individual", en: "Individual" },
     tech: ["Blender", "Fusion 360", "Web"],
     links: [{ label: { pt: "Abrir simulação 3D ao vivo", en: "Open live 3D simulation" }, url: "https://renagod.github.io/deck/" }],
-    thumb: { kind: "img", src: I + "deck-shot.png" },
+    thumb: { kind: "img", src: I + "deck-shot.webp" },
     stage: { type: "live", frame: "browser", variants: [
-      { label: "Deck 3D", url: "https://renagod.github.io/deck/", shot: I + "deck-shot.png" }
+      { label: "Deck 3D", url: "https://renagod.github.io/deck/", shot: I + "deck-shot.webp" }
     ] }
   },
   {
-    id: "pcb-pressao", tab: "hardware", year: "2024",
+    id: "pcb-pressao", alias: "pressao", tab: "hardware", year: "2024",
     title: { pt: "Placa do medidor de pressão", en: "BP monitor board" },
     tagline: { pt: "ESP32, ponte H, amplificador INA114 e conectores", en: "ESP32, H-bridge, INA114 amplifier and connectors" },
     problem: { pt: "O protótipo em protoboard era frágil demais para ir a campo.", en: "The breadboard prototype was too fragile for field use." },
@@ -261,7 +261,7 @@ window.PROJECTS = [
     stage: { type: "compare", a: { src: I + "pressao-pcb.webp", cap: { pt: "Placa (render)", en: "Board (render)" } }, b: { src: I + "pressao-prototipo.webp", cap: { pt: "Montado", en: "Assembled" } }, extra: [I + "pressao-esquematico.webp", I + "pressao-caixa.webp"] }
   },
   {
-    id: "pcb-emg", tab: "hardware", year: "2025",
+    id: "pcb-emg", alias: "emg", tab: "hardware", year: "2025",
     title: { pt: "Placa do eletromiógrafo", en: "EMG board" },
     tagline: { pt: "Cadeia analógica completa até o ESP32", en: "Full analog chain up to the ESP32" },
     problem: { pt: "Sinais de EMG têm poucos microvolts e se misturam facilmente com ruído.", en: "EMG signals are only microvolts and easily buried in noise." },
@@ -274,7 +274,7 @@ window.PROJECTS = [
     stage: { type: "gallery", images: [I + "emg-pcb.webp"], contain: true }
   },
   {
-    id: "cad-mouse", tab: "hardware", year: "2022",
+    id: "cad-mouse", alias: "mouse", tab: "hardware", year: "2022",
     title: { pt: "Mecânica do mouse adaptado", en: "Adapted mouse mechanics" },
     tagline: { pt: "Caixa, roletes e botões pensados para impressão 3D", en: "Case, rollers and buttons designed for 3D printing" },
     problem: { pt: "O mouse precisava aguentar uso com cotovelo e pés e ainda ser barato de reproduzir.", en: "The mouse had to withstand use with elbows and feet and still be cheap to reproduce." },

@@ -2,10 +2,10 @@
   const P = window.PROJECTS, TABS = window.TABS, PR = window.PROFILE;
   const $ = s => document.querySelector(s);
   const UI = {
-    pt: { search: "Buscar", present: "Apresentar", pause: "Pausar", presentTip: "Modo apresentação: passa os projetos automaticamente (atalho P)", themeTip: "Alternar tema claro / escuro (atalho T)", filterBy: "Filtro", clearFilter: "limpar", sProjects: "projetos", sPubs: "publicações", sYears: "anos na área", trajectory: "Trajetória", tools: "Ferramentas", toolsHint: "· clique para filtrar",
+    pt: { search: "Buscar", more: "Trajetória e ferramentas", present: "Apresentar", pause: "Pausar", presentTip: "Modo apresentação: passa os projetos automaticamente (atalho P)", themeTip: "Alternar tema claro / escuro (atalho T)", filterBy: "Filtro", clearFilter: "limpar", sProjects: "projetos", sPubs: "publicações", sYears: "anos na área", trajectory: "Trajetória", tools: "Ferramentas", toolsHint: "· clique para filtrar",
       paletteHelp: "↑↓ navegar · Enter abrir · Esc fechar · ←→ projetos · 1–5 abas · P apresentar · T tema · L idioma", ph: "Buscar projeto, tecnologia ou ano…",
       problem: "Problema", solution: "Solução", role: "Meu papel", team: "Equipe", tech: "Tecnologias", of: "de", noFilter: "nenhum projeto com", extra: "Mais imagens", openNew: "abrir" },
-    en: { search: "Search", present: "Present", pause: "Pause", presentTip: "Presentation mode: auto-advances through projects (shortcut P)", themeTip: "Toggle light / dark theme (shortcut T)", filterBy: "Filter", clearFilter: "clear", sProjects: "projects", sPubs: "publications", sYears: "years in the field", trajectory: "Path", tools: "Tools", toolsHint: "· click to filter",
+    en: { search: "Search", more: "Path and tools", present: "Present", pause: "Pause", presentTip: "Presentation mode: auto-advances through projects (shortcut P)", themeTip: "Toggle light / dark theme (shortcut T)", filterBy: "Filter", clearFilter: "clear", sProjects: "projects", sPubs: "publications", sYears: "years in the field", trajectory: "Path", tools: "Tools", toolsHint: "· click to filter",
       paletteHelp: "↑↓ move · Enter open · Esc close · ←→ projects · 1–5 tabs · P present · T theme · L language", ph: "Search project, technology or year…",
       problem: "Problem", solution: "Solution", role: "My role", team: "Team", tech: "Technologies", of: "of", noFilter: "no project with", extra: "More images", openNew: "open" }
   };
@@ -191,9 +191,11 @@
   /* ── spotlight nos cartões ── */
   document.addEventListener("pointermove", e => { const c = e.target.closest && e.target.closest(".card"); if (!c) return; const r = c.getBoundingClientRect(); c.style.setProperty("--mx", e.clientX - r.left + "px"); c.style.setProperty("--my", e.clientY - r.top + "px"); });
 
+  const mb = document.getElementById("moreBtn"); if (mb) mb.onclick = () => document.getElementById("profile").classList.toggle("open");
+
   /* ── contadores ── */
   function counters() {
-    const vals = { projects: P.filter(p => p.id !== "publicacoes").length, pubs: window.PUBS.length, years: 5 };
+    const vals = { projects: P.filter(p => p.id !== "publicacoes" && !p.alias).length, pubs: window.PUBS.length, years: 5 };
     document.querySelectorAll("[data-count]").forEach(el => { const v = vals[el.dataset.count], s = performance.now(); const f = n => { const k = Math.min(1, (n - s) / 1400); el.textContent = Math.round(v * (1 - Math.pow(1 - k, 3))) + (el.dataset.count === "years" && k === 1 ? "+" : ""); if (k < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); });
   }
 
