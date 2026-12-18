@@ -343,8 +343,8 @@ body.playing .progress{opacity:1}
 @media (max-width:1023px),(max-height:620px){
   .app{height:auto;min-height:100vh;grid-template-columns:minmax(0,1fr);grid-template-rows:auto;
     grid-template-areas:"top" "rail" "stage" "sheet" "profile";padding:12px;gap:12px}
-  .top-actions .pill span,.top-actions kbd{display:none}
-  #btnSearch,#btnPlay{width:38px;padding:0;justify-content:center}
+  .top-actions .pill:not(.lang) span,.top-actions kbd{display:none}
+  #btnSearch,#btnPlay,#btnTheme{width:36px;height:36px;padding:0;justify-content:center}
   .brand-text b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .stage-card{height:auto}
   .stage{flex:none;aspect-ratio:4/3.4;min-height:300px}
@@ -360,10 +360,22 @@ body.playing .progress{opacity:1}
   .live .phone{height:100%}
 }
 @media (max-width:520px){
-  .stage{aspect-ratio:3/4}
-  .stage-title{font-size:26px;white-space:normal}
-  .tab{padding:0 10px;font-size:12.5px}
+  .stage{aspect-ratio:3/4;min-height:420px}
+  .stage-title{font-size:24px;white-space:normal}
+  .tab{padding:0 8px;font-size:11.5px;gap:4px}
   .tab span.full{display:none}
+  .stage-ctrls{top:8px;right:8px;max-width:calc(100% - 16px);gap:2px;padding:2px}
+  .stage-ctrls button{padding:4px 7px;font-size:9.5px}
+  .stage-ctrls.bottom{bottom:8px;left:50%;right:auto}
+  .modes{top:8px;left:8px;padding:2px}
+  .modes button{padding:5px 9px;font-size:11px}
+  .mode-host .stage-ctrls{top:44px;left:8px;right:auto}
+  .mode-host .chess{padding:50px 10px 10px}
+  .chess-unit{padding:12px;gap:10px}
+  .emg-flex{font-size:9.5px;padding:3px 8px;top:7px;right:8px}
+  .variants{top:8px;left:50%;transform:translateX(-50%);flex-direction:row;gap:6px}
+  .variants button{padding:5px 10px;font-size:11px;white-space:nowrap}
+  .live{padding:48px 12px 12px}
 }
 @media (min-width:521px){.tab span.short{display:none}}
 @media (min-width:1024px) and (max-height:780px){.profile{gap:9px;padding:14px}.bio{font-size:12.3px;line-height:1.42}.stats b{font-size:20px}.timeline{gap:5px}.timeline li{font-size:11.5px}.sheet{gap:8px}.sheet p{font-size:12.5px}.tagline{font-size:15.5px}}
@@ -371,6 +383,7 @@ body.playing .progress{opacity:1}
 .chip.ghost{border-style:dashed;color:var(--ink-3)}
 .mode-host{position:absolute;inset:0}
 .mode-host .fit{inset:48px 18px 18px}
+.mode-host .chess{padding-top:52px}
 .modes{position:absolute;top:10px;left:12px;z-index:4;display:flex;gap:3px;padding:3px;border-radius:999px;background:rgba(251,249,244,.92);border:1px solid var(--line-2);backdrop-filter:blur(6px)}
 .modes button{border:0;background:none;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:600;color:var(--ink-2)}
 .modes button.on{background:var(--ink);color:var(--paper)}

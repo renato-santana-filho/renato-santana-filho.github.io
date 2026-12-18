@@ -40,12 +40,12 @@
       bar.appendChild(b);
     });
     const stop = canvasLoop(layer, (c, w, h, t) => {
-      const k = C(); c.clearRect(0, 0, w, h);
-      const pad = 18, topPad = 48, laneH = (h - 148) / 2, hr = cur.hr, T = 60 / hr;
+      const k = C(), narrow = w < 460; c.clearRect(0, 0, w, h);
+      const pad = narrow ? 12 : 18, topPad = narrow ? 84 : 48, laneH = (h - (narrow ? 166 : 148)) / 2, hr = cur.hr, T = 60 / hr;
       const ecg = tt => { const ph = ((tt % T) + T) % T / T; return .12 * g(ph, .15, .025) - .14 * g(ph, .235, .009) + 1 * g(ph, .26, .011) - .28 * g(ph, .285, .01) + .3 * g(ph, .48, .045) + (cur.alert ? .06 * Math.sin(tt * 38) : 0); };
       const ppg = tt => { const ph = (((tt - .12) % T) + T) % T / T; return .9 * g(ph, .32, .085) + .38 * g(ph, .58, .07) + .04 * Math.sin(tt * .9); };
       const lanes = [{ f: ecg, col: cur.alert ? "#D93636" : k.accent, name: "ECG · Polar H10", y: topPad }, { f: ppg, col: k.blue, name: "PPG · iSmarch X6", y: topPad + laneH + 12 }];
-      const gw = w - 2 * pad, win = 4.6, scrollT = t * 0.65;
+      const gw = w - 2 * pad, win = narrow ? 3.4 : 4.6, scrollT = t * 0.65;
       lanes.forEach(L => {
         grid(c, pad, L.y, gw, laneH, 16);
         c.strokeStyle = L.col; c.lineWidth = 2; c.beginPath();
@@ -57,19 +57,21 @@
         c.stroke();
         const curY = L.y + laneH * .78 - L.f(scrollT) * laneH * .62;
         c.fillStyle = L.col; c.beginPath(); c.arc(pad + gw, curY, 3.8, 0, 7); c.fill();
-        label(c, L.name, pad + 8, L.y + 16, k.ink);
+        label(c, L.name, pad + 8, L.y + 15, k.ink, narrow ? 9.5 : 11);
       });
       const shownHr = Math.round(hr + Math.sin(t * .7) * (cur.alert ? 2 : 1));
-      c.textAlign = "right"; label(c, shownHr + " bpm", w - pad - 8, topPad + 28, cur.alert ? "#D93636" : k.accent, 24, 600);
-      label(c, (cur.alert ? (en ? "FALL ALERT · " : "ALERTA · ") : "") + "RR " + Math.round(60000 / shownHr) + " ms", w - pad - 8, topPad + 46, cur.alert ? "#D93636" : k.ink3, 11, cur.alert ? 600 : 400); c.textAlign = "left";
-      const steps = en ? ["Watch + strap", "BLE", "Android app", "Supabase", cur.alert ? "ALERT!" : "Dashboard"] : ["Relógio + cinta", "BLE", "App Android", "Supabase", cur.alert ? "ALERTA!" : "Painel"];
-      const by = h - 64, bw = (w - 2 * pad - 4 * 18) / 5;
+      c.textAlign = "right"; label(c, shownHr + " bpm", w - pad - 6, topPad + (narrow ? 20 : 28), cur.alert ? "#D93636" : k.accent, narrow ? 18 : 24, 600);
+      label(c, (cur.alert ? (en ? "ALERT · " : "ALERTA · ") : "") + "RR " + Math.round(60000 / shownHr) + " ms", w - pad - 6, topPad + (narrow ? 34 : 46), cur.alert ? "#D93636" : k.ink3, narrow ? 9.5 : 11, cur.alert ? 600 : 400); c.textAlign = "left";
+      const steps = narrow
+        ? (en ? ["Watch", "BLE", "App", "DB", cur.alert ? "ALERT" : "Dash"] : ["Relógio", "BLE", "App", "DB", cur.alert ? "ALERTA" : "Painel"])
+        : (en ? ["Watch + strap", "BLE", "Android app", "Supabase", cur.alert ? "ALERT!" : "Dashboard"] : ["Relógio + cinta", "BLE", "App Android", "Supabase", cur.alert ? "ALERTA!" : "Painel"]);
+      const gap = narrow ? 8 : 18, by = h - (narrow ? 52 : 64), bh = narrow ? 36 : 42, bw = (w - 2 * pad - 4 * gap) / 5;
       steps.forEach((s, i) => {
-        const x = pad + i * (bw + 18); rr(c, x, by, bw, 42, 10);
+        const x = pad + i * (bw + gap); rr(c, x, by, bw, bh, 9);
         const hi = cur.alert && i === 4;
         c.fillStyle = hi ? "#D93636" : i === 2 ? k.ink : k.card; c.fill(); c.strokeStyle = hi ? "#D93636" : k.line; c.lineWidth = 1.2; c.stroke();
-        c.textAlign = "center"; label(c, s, x + bw / 2, by + 26, (hi || i === 2) ? (hi ? "#fff" : css("--paper")) : k.ink, Math.min(12, bw / 9)); c.textAlign = "left";
-        if (i < 4) { const ax = x + bw, ph = (t * (cur.alert ? 1.5 : .8) + i * .2) % 1; c.strokeStyle = k.line; c.beginPath(); c.moveTo(ax + 2, by + 21); c.lineTo(ax + 16, by + 21); c.stroke(); c.fillStyle = cur.alert ? "#D93636" : k.accent; c.beginPath(); c.arc(ax + 2 + ph * 14, by + 21, 2.6, 0, 7); c.fill(); }
+        c.textAlign = "center"; label(c, s, x + bw / 2, by + (narrow ? 22 : 26), (hi || i === 2) ? (hi ? "#fff" : css("--paper")) : k.ink, narrow ? 9.5 : Math.min(12, bw / 9)); c.textAlign = "left";
+        if (i < 4) { const ax = x + bw, ph = (t * (cur.alert ? 1.5 : .8) + i * .2) % 1; c.strokeStyle = k.line; c.beginPath(); c.moveTo(ax + 1, by + bh / 2); c.lineTo(ax + gap - 1, by + bh / 2); c.stroke(); c.fillStyle = cur.alert ? "#D93636" : k.accent; c.beginPath(); c.arc(ax + 1 + ph * (gap - 2), by + bh / 2, 2.2, 0, 7); c.fill(); }
       });
     });
     layer.appendChild(bar);
@@ -190,15 +192,16 @@
       beam(0.32, dDown, hitDown ? "255,90,31" : "18,160,106", hitDown);
 
       // pulso háptico na mão quando detecta obstáculo
+      const pillY = narrow ? 42 : 12;
       if (alert) {
         const pr = 10 + (t * 32) % 18;
         c.strokeStyle = k.accent; c.lineWidth = 2; c.globalAlpha = Math.max(0, 1 - (pr - 10) / 18);
         c.beginPath(); c.arc(hx, hy, pr, 0, 7); c.stroke(); c.globalAlpha = 1;
-        rr(c, 16, 12, 148, 26, 999); c.fillStyle = k.accent; c.fill();
-        label(c, en ? "● HAPTIC ALERT" : "● ALERTA HÁPTICO", 28, 29, "#fff", 10.5);
+        rr(c, 12, pillY, 144, 24, 999); c.fillStyle = k.accent; c.fill();
+        label(c, en ? "● HAPTIC ALERT" : "● ALERTA HÁPTICO", 22, pillY + 15.5, "#fff", 10);
       } else {
-        rr(c, 16, 12, 132, 26, 999); c.fillStyle = dark ? "rgba(255,255,255,.08)" : "rgba(22,24,29,.07)"; c.fill();
-        label(c, en ? "● PATH CLEAR" : "● CAMINHO LIVRE", 28, 29, k.green, 10.5);
+        rr(c, 12, pillY, 128, 24, 999); c.fillStyle = dark ? "rgba(255,255,255,.08)" : "rgba(22,24,29,.07)"; c.fill();
+        label(c, en ? "● PATH CLEAR" : "● CAMINHO LIVRE", 22, pillY + 15.5, k.green, 10);
       }
       c.restore();
 
@@ -272,17 +275,17 @@
     bar.appendChild(reBtn);
     const stop = canvasLoop(layer, (c, w, h, t) => {
       lastT = t;
-      const k = C(); c.clearRect(0, 0, w, h);
+      const k = C(), narrow = w < 440; c.clearRect(0, 0, w, h);
       const T = 16, tt = ((t - tOff) % T + T) % T, MAP = cur.map, SIG = cur.sig, A0 = 4, f = 1.2, maxP = cur.maxP;
       const P = s => s < 3 ? maxP * (1 - Math.exp(-s * 1.4)) / (1 - Math.exp(-4.2)) : s < 3.4 ? maxP : s < 14 ? maxP - (s - 3.4) * ((maxP - 30) / 10.6) : Math.max(0, 30 - (s - 14) * 40);
       const A = pr => A0 * g(pr, MAP, SIG);
       const osc = s => s > 3.4 && s < 14 ? A(P(s)) * Math.sin(2 * Math.PI * f * s) : 0;
-      const pad = 46, top = 26, h1 = (h - 122) * .58, h2 = (h - 122) * .42, y2 = top + h1 + 32, gw = w - pad - 20;
+      const pad = narrow ? 38 : 46, top = 26, h1 = (h - (narrow ? 136 : 122)) * .58, h2 = (h - (narrow ? 136 : 122)) * .42, y2 = top + h1 + 30, gw = w - pad - 16;
       grid(c, pad, top, gw, h1, 20); grid(c, pad, y2, gw, h2, 20);
       c.strokeStyle = k.ink; c.lineWidth = 1; [[top, h1], [y2, h2]].forEach(([y, hh]) => { c.beginPath(); c.moveTo(pad, y); c.lineTo(pad, y + hh); c.lineTo(pad + gw, y + hh); c.stroke(); });
       c.textAlign = "right"; [0, 100, 200].forEach(v => label(c, v, pad - 6, top + h1 - v / 250 * h1 + 4, k.ink3, 9.5, 400)); c.textAlign = "left";
-      label(c, en ? "cuff pressure (mmHg)" : "pressão no manguito (mmHg)", pad + 6, top - 8, k.ink, 10.5);
-      label(c, en ? "oscillations (band-pass)" : "oscilações (passa-faixa)", pad + 6, y2 - 8, k.ink, 10.5);
+      label(c, narrow ? (en ? "cuff (mmHg)" : "manguito (mmHg)") : (en ? "cuff pressure (mmHg)" : "pressão no manguito (mmHg)"), pad + 4, top - 8, k.ink, narrow ? 9.5 : 10.5);
+      label(c, narrow ? (en ? "oscillations" : "oscilações") : (en ? "oscillations (band-pass)" : "oscilações (passa-faixa)"), pad + 4, y2 - 8, k.ink, narrow ? 9.5 : 10.5);
       const X = s => pad + s / T * gw;
       c.strokeStyle = k.accent; c.lineWidth = 2; c.beginPath();
       for (let s = 0; s <= tt; s += .01) { const y = top + h1 - (P(s) + osc(s)) / 250 * h1; s ? c.lineTo(X(s), y) : c.moveTo(X(s), y); } c.stroke();
@@ -295,8 +298,8 @@
         c.setLineDash([4, 4]); c.strokeStyle = k.ink3; c.beginPath(); c.moveTo(x, top); c.lineTo(x, y2 + h2); c.stroke(); c.setLineDash([]);
         rr(c, x - 30, top + 6, 60, 20, 6); c.fillStyle = k.ink; c.fill(); c.textAlign = "center"; label(c, nm + " " + pr, x, top + 20, css("--paper"), 10.5); c.textAlign = "left";
       });
-      const phase = tt < 3.4 ? (en ? "inflating" : "inflando") : tt < 14 ? (en ? "deflating · reading" : "esvaziando · medindo") : (en ? "valve open" : "válvula aberta");
-      c.textAlign = "right"; label(c, phase, w - 24, top - 8, k.accent, 10.5); c.textAlign = "left";
+      const phase = tt < 3.4 ? (en ? "inflating" : "inflando") : tt < 14 ? (narrow ? (en ? "reading" : "medindo") : (en ? "deflating · reading" : "esvaziando · medindo")) : (narrow ? (en ? "open" : "aberta") : (en ? "valve open" : "válvula aberta"));
+      c.textAlign = "right"; label(c, phase, w - 16, top - 8, k.accent, narrow ? 9.5 : 10.5); c.textAlign = "left";
     });
     layer.appendChild(bar);
     return stop;
@@ -405,7 +408,7 @@
         let v = 0; for (let i = 1; i < 6; i++) v += Math.sin(s * (90 + i * 37) + i * i) / i;
         const y = h * .58 - v * burst * h * .22; x ? c.lineTo(x, y) : c.moveTo(x, y);
       }
-      c.stroke(); label(c, title, 12, 18, "#fff", 10.5);
+      c.stroke(); label(c, w < 380 ? (en ? "EMG · trapezius" : "EMG · trapézio") : title, 10, 18, "#fff", w < 380 ? 9.5 : 10.5);
     });
     wrap.appendChild(btn);
     return stop;
