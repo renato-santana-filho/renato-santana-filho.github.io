@@ -126,7 +126,8 @@
   });
 
   ANIM.eeg = (layer, p, ctx0) => {
-    const bands = [{ n: "δ delta", f: [1.5, 2.6], a: 1, col: "#7B5CFF" }, { n: "θ teta", f: [5.2, 6.4], a: .55, col: "#2F5BFF" }, { n: "α alfa", f: [10, 10], a: 1.25, col: "#FF5A1F" }, { n: "β beta", f: [18, 23], a: .32, col: "#12A06A" }];
+    const en = ctx0.lang === "en";
+    const bands = [{ n: "δ delta", f: [1.5, 2.6], a: 1, col: "#7B5CFF" }, { n: en ? "θ theta" : "θ teta", f: [5.2, 6.4], a: .55, col: "#2F5BFF" }, { n: en ? "α alpha" : "α alfa", f: [10, 10], a: 1.25, col: "#FF5A1F" }, { n: "β beta", f: [18, 23], a: .32, col: "#12A06A" }];
     const bandSig = (b, s) => b.a * (Math.sin(2 * Math.PI * b.f[0] * s) * .6 + Math.sin(2 * Math.PI * b.f[1] * s + 1.3) * .4) * (b.n[0] === "α" ? (.75 + .25 * Math.sin(s * .8)) : 1);
     const noise = s => .18 * Math.sin(2 * Math.PI * 37 * s) + .12 * Math.sin(2 * Math.PI * 47.3 * s + 2);
     return canvasLoop(layer, (c, w, h, t) => {
@@ -180,13 +181,18 @@
     return () => clearInterval(iv);
   };
 
-  ANIM.emgStrip = (layer) => {
-    const wrap = $("div"); wrap.style.cssText = "position:absolute;left:14px;bottom:14px;width:min(46%,320px);height:86px;border-radius:12px;background:rgba(22,24,29,.88);z-index:3;overflow:hidden";
-    layer.appendChild(wrap);
+  ANIM.emgStrip = (host, ctx0) => {
+    const wrap = $("div", "emg-strip");
+    host.appendChild(wrap);
+    const title = ctx0 && ctx0.lang === "en" ? "EMG · trapezius (simulated)" : "EMG · trapézio (simulado)";
     return canvasLoop(wrap, (c, w, h, t) => {
-      c.clearRect(0, 0, w, h); c.strokeStyle = "#12A06A"; c.lineWidth = 1.4; c.beginPath();
-      for (let x = 0; x < w; x += 1) { const s = t - (w - x) / w * 2.4; const burst = .15 + .85 * Math.max(0, Math.sin(s * 1.6)) ** 3; let v = 0; for (let i = 1; i < 6; i++) v += Math.sin(s * (90 + i * 37) + i * i) / i; const y = h * .55 - v * burst * h * .22; x ? c.lineTo(x, y) : c.moveTo(x, y); }
-      c.stroke(); label(c, "EMG · trapézio", 10, 16, "#fff", 10.5);
+      c.clearRect(0, 0, w, h);
+      c.strokeStyle = "rgba(255,255,255,.06)"; c.lineWidth = 1; c.beginPath();
+      for (let gx = 0; gx < w; gx += 24) { c.moveTo(gx + .5, 0); c.lineTo(gx + .5, h); }
+      c.moveTo(0, h * .58); c.lineTo(w, h * .58); c.stroke();
+      c.strokeStyle = "#12A06A"; c.lineWidth = 1.6; c.beginPath();
+      for (let x = 0; x < w; x += 1) { const s = t - (w - x) / w * 2.4; const burst = .15 + .85 * Math.max(0, Math.sin(s * 1.6)) ** 3; let v = 0; for (let i = 1; i < 6; i++) v += Math.sin(s * (90 + i * 37) + i * i) / i; const y = h * .58 - v * burst * h * .24; x ? c.lineTo(x, y) : c.moveTo(x, y); }
+      c.stroke(); label(c, title, 12, 18, "#fff", 10.5);
     });
   };
 
@@ -207,16 +213,20 @@
   };
 
   S.gallery = (layer, p, ctx) => {
+    const hasEmg = p.stage.overlay === "emg";
+    const host = hasEmg ? $("div", "gallery-emg") : layer;
+    const media = hasEmg ? $("div", "gallery-media") : layer;
+    if (hasEmg) { host.appendChild(media); layer.appendChild(host); }
     const imgs = p.stage.images, box = $("div", "fit slides" + (p.stage.spin ? " spin" : ""));
     imgs.forEach((src, i) => { const im = $("img"); im.src = src; im.alt = ctx.t(p.title); im.loading = "lazy"; if (!i) im.className = "on"; im.onclick = () => ctx.zoom(src); box.appendChild(im); });
-    layer.appendChild(box);
+    media.appendChild(box);
     let i = 0, iv = 0, dots;
     if (imgs.length > 1) {
-      dots = $("div", "dots"); imgs.forEach((_, j) => { const b = $("button"); b.onclick = () => go(j); dots.appendChild(b); }); layer.appendChild(dots);
+      dots = $("div", "dots"); imgs.forEach((_, j) => { const b = $("button"); b.onclick = () => go(j); dots.appendChild(b); }); media.appendChild(dots);
       const go = j => { i = j; [...box.children].forEach((e, k) => e.classList.toggle("on", k === i)); [...dots.children].forEach((e, k) => e.classList.toggle("on", k === i)); };
       go(0); if (!reduce) iv = setInterval(() => go((i + 1) % imgs.length), 4200);
     }
-    const stop = p.stage.overlay === "emg" ? ANIM.emgStrip(layer) : null;
+    const stop = hasEmg ? ANIM.emgStrip(host, ctx) : null;
     return () => { clearInterval(iv); stop && stop(); };
   };
 
@@ -239,7 +249,9 @@
     im.onload = fitWrap; const ro = new ResizeObserver(fitWrap); ro.observe(box); wrap.appendChild(im);
     const tag = $("span", "tag"); tag.style.display = "none"; wrap.appendChild(tag);
     st.points.forEach(([x, y], i) => { const b = $("button", "pt", i + 1); b.style.left = x * 100 + "%"; b.style.top = y * 100 + "%";
-      const show = () => { [...wrap.querySelectorAll(".pt")].forEach(e => e.classList.remove("on")); b.classList.add("on"); tag.textContent = `${ctx.t(st.label)} ${i + 1}`; tag.style.display = "block"; tag.style.left = `calc(${x * 100}% + 18px)`; tag.style.top = `calc(${y * 100}% - 12px)`; };
+      const show = () => { [...wrap.querySelectorAll(".pt")].forEach(e => e.classList.remove("on")); b.classList.add("on"); tag.textContent = `${ctx.t(st.label)} ${i + 1}`; tag.style.display = "block";
+        if (x > 0.7) { tag.style.left = `calc(${x * 100}% - 18px)`; tag.style.transform = "translateX(-100%)"; } else { tag.style.left = `calc(${x * 100}% + 18px)`; tag.style.transform = ""; }
+        tag.style.top = `calc(${y * 100}% - 12px)`; };
       b.onmouseenter = show; b.onclick = show; wrap.appendChild(b); });
     box.appendChild(wrap); layer.appendChild(box);
     let i = 0; const iv = reduce ? 0 : setInterval(() => { const pts = wrap.querySelectorAll(".pt"); pts[i % pts.length].click(); i++; }, 1600);
@@ -282,22 +294,117 @@
 
   S.widget = (layer, p, ctx) => {
     const en = ctx.lang === "en";
-    const st = [["1-forte", "#12A06A"], ["2-tranquilo", "#7DB548"], ["3-atento", "#E8B400"], ["4-apertado", "#F07A1A"], ["5-desesperado", "#D93636"]];
-    const state = d => d < 0 ? 0 : d >= 10 ? 0 : d >= 7 ? 1 : d >= 4 ? 2 : d >= 2 ? 3 : 4;
-    const box = $("div", "widget", `<div class="mons"><div class="mon" data-m="D" style="background:#D9F1EF"><span class="badge"></span><img alt=""><b></b></div><div class="mon" data-m="V" style="background:#E9E1F6"><span class="badge"></span><img alt=""><b></b></div></div><label class="slider"><span>${en ? "Day of month" : "Dia do mês"}</span><input type="range" min="1" max="23" value="3"><b class="mono"></b></label>`);
+    const st = [
+      ["1-forte", "#12A06A", ["1-reacao", "1-reacao-v2"]],
+      ["2-tranquilo", "#7DB548", ["2-reacao"]],
+      ["3-atento", "#E8B400", ["3-reacao", "3-reacao-v2"]],
+      ["4-apertado", "#F07A1A", ["4-reacao", "4-reacao-v2"]],
+      ["5-desesperado", "#D93636", ["5-reacao", "5-reacao-v2"]],
+      ["6-lascado", "#8E1B24", ["6-reacao", "6-reacao-v2"]]
+    ];
+    const state = d => d < 0 ? 5 : d >= 10 ? 0 : d >= 7 ? 1 : d >= 4 ? 2 : d >= 2 ? 3 : 4;
+    const paid = { D: false, V: false }, reacting = { D: null, V: null }, clicks = { D: 0, V: 0 }, timers = {};
+    const box = $("div", "widget", `<div class="mons"><div class="mon" data-m="D" style="--bg:#D9F1EF" role="button" tabindex="0"><button type="button" class="badge"></button><img alt=""><b></b><small></small></div><div class="mon" data-m="V" style="--bg:#E9E1F6" role="button" tabindex="0"><button type="button" class="badge"></button><img alt=""><b></b><small></small></div></div><label class="slider"><span>${en ? "Day of month" : "Dia do mês"}</span><input type="range" min="1" max="25" value="3"><b class="mono"></b></label>`);
     layer.appendChild(box);
     const inp = box.querySelector("input"), out = box.querySelector(".slider b"); let user = false;
-    const upd = () => {
+    const upd = (forcePop) => {
       const day = +inp.value; out.textContent = String(day).padStart(2, "0");
       [["D", 10], ["V", 23]].forEach(([m, due]) => {
-        const el = box.querySelector(`[data-m="${m}"]`), left = due - day, s = state(left), img = el.querySelector("img"), src = `assets/img/monstros/${m}${st[s][0]}.webp`;
-        if (!img.src.endsWith(src)) { img.src = src; img.classList.remove("pop"); void img.offsetWidth; img.classList.add("pop"); }
-        const bd = el.querySelector(".badge"); bd.style.background = left < 0 ? "#12A06A" : st[s][1]; bd.textContent = left < 0 ? (en ? "paid" : "pago") : left + "d";
+        const el = box.querySelector(`[data-m="${m}"]`), left = due - day, isPaid = paid[m], s = isPaid ? 0 : state(left), img = el.querySelector("img");
+        const sprite = reacting[m] || st[s][0];
+        const src = `assets/img/monstros/${m}${sprite}.webp`;
+        if (!img.src.endsWith(src) || forcePop === m) { img.src = src; img.classList.remove("pop"); void img.offsetWidth; img.classList.add("pop"); }
+        el.classList.toggle("paid", isPaid);
+        const bd = el.querySelector(".badge"); bd.style.background = isPaid ? "#12A06A" : st[s][1];
+        bd.textContent = isPaid ? (en ? "paid ✓" : "pago ✓") : left < 0 ? (en ? `${Math.abs(left)}d late` : `${Math.abs(left)}d atraso`) : left === 0 ? (en ? "today!" : "hoje!") : left + "d";
+        bd.title = isPaid ? (en ? "Click to mark unpaid" : "Clique para desmarcar") : (en ? "Click to mark as paid" : "Clique para marcar como paga");
         el.querySelector("b").textContent = m === "D" ? (en ? "Dez · due on the 10th" : "Dez · vence dia 10") : (en ? "Vinte · due on the 23rd" : "Vinte · vence dia 23");
+        el.querySelector("small").textContent = reacting[m] ? (en ? "reacting!" : "reagindo!") : (en ? "click monster to react · badge to pay" : "clique no monstrinho · selo paga");
       });
     };
-    inp.oninput = () => { user = true; upd(); }; upd();
-    const iv = reduce ? 0 : setInterval(() => { if (user) return; inp.value = (+inp.value % 23) + 1; upd(); }, 900);
+    const triggerReact = m => {
+      user = true;
+      const day = +inp.value, due = m === "D" ? 10 : 23, s = paid[m] ? 0 : state(due - day);
+      const variants = st[s][2];
+      reacting[m] = variants[clicks[m]++ % variants.length];
+      clearTimeout(timers[m]);
+      timers[m] = setTimeout(() => { reacting[m] = null; upd(); }, 2200);
+      upd(m);
+    };
+    box.querySelectorAll(".mon").forEach(el => {
+      const m = el.dataset.m;
+      el.onclick = () => triggerReact(m);
+      el.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); triggerReact(m); } };
+      el.querySelector(".badge").onclick = e => {
+        e.stopPropagation(); user = true;
+        paid[m] = !paid[m];
+        reacting[m] = paid[m] ? st[0][2][0] : null;
+        clearTimeout(timers[m]);
+        if (paid[m]) timers[m] = setTimeout(() => { reacting[m] = null; upd(); }, 1800);
+        upd(m);
+      };
+    });
+    inp.oninput = () => { user = true; reacting.D = reacting.V = null; upd(); }; upd();
+    const iv = reduce ? 0 : setInterval(() => { if (user) return; inp.value = (+inp.value % 25) + 1; upd(); }, 950);
+    return () => { clearInterval(iv); Object.values(timers).forEach(clearTimeout); };
+  };
+
+  S.chess = (layer, p, ctx) => {
+    const en = ctx.lang === "en";
+    const opts = [180, 300, 600];
+    let optIdx = 1, t1 = opts[optIdx], t2 = opts[optIdx], active = 1, running = false, ended = false;
+    const fmt = s => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+    const box = $("div", "chess", `
+      <div class="chess-unit">
+        <div class="chess-top">
+          <button type="button" class="chess-pad" data-p="1"><span>${en ? "PLAYER 1 · EXTI0" : "JOGADOR 1 · EXTI0"}</span><b>${en ? "Tap after move" : "Toque após lance"}</b></button>
+          <button type="button" class="chess-pad" data-p="2"><span>${en ? "PLAYER 2 · EXTI1" : "JOGADOR 2 · EXTI1"}</span><b>${en ? "Tap after move" : "Toque após lance"}</b></button>
+        </div>
+        <div class="chess-oled">
+          <div class="oled-bar"><span>STM32F446RE · I2C SSD1306</span><span class="oled-st"></span></div>
+          <div class="oled-timers">
+            <div class="ot" data-t="1"><small>P1</small><strong>05:00</strong></div>
+            <div class="ot" data-t="2"><small>P2</small><strong>05:00</strong></div>
+          </div>
+          <div class="oled-uart mono">UART2: P1: 300s | P2: 300s</div>
+        </div>
+        <div class="chess-ctrl">
+          <button type="button" data-act="toggle"></button>
+          <button type="button" data-act="cfg"></button>
+          <button type="button" data-act="reset">${en ? "Reset (EXTI2)" : "Reset (EXTI2)"}</button>
+        </div>
+      </div>`);
+    layer.appendChild(box);
+    const p1 = box.querySelector('[data-p="1"]'), p2 = box.querySelector('[data-p="2"]');
+    const o1 = box.querySelector('[data-t="1"]'), o2 = box.querySelector('[data-t="2"]');
+    const stEl = box.querySelector(".oled-st"), uartEl = box.querySelector(".oled-uart");
+    const btnT = box.querySelector('[data-act="toggle"]'), btnC = box.querySelector('[data-act="cfg"]'), btnR = box.querySelector('[data-act="reset"]');
+    const draw = () => {
+      o1.querySelector("strong").textContent = fmt(t1);
+      o2.querySelector("strong").textContent = fmt(t2);
+      o1.classList.toggle("on", active === 1 && !ended);
+      o2.classList.toggle("on", active === 2 && !ended);
+      o1.classList.toggle("flag", t1 === 0);
+      o2.classList.toggle("flag", t2 === 0);
+      p1.classList.toggle("on", active === 1 && running && !ended);
+      p2.classList.toggle("on", active === 2 && running && !ended);
+      stEl.textContent = ended ? (en ? "BUZZER · TIME UP" : "BUZZER · TEMPO ESGOTADO") : running ? (en ? `RUNNING · P${active}` : `RODANDO · P${active}`) : (en ? "PAUSED" : "PAUSADO");
+      uartEl.textContent = `UART2: P1: ${t1}s | P2: ${t2}s`;
+      btnT.textContent = running ? (en ? "Pause" : "Pausar") : (en ? "Start" : "Iniciar");
+      btnC.textContent = `${en ? "Config" : "Tempo"}: ${opts[optIdx] / 60} min`;
+    };
+    p1.onclick = () => { if (ended) return; active = 2; running = true; draw(); };
+    p2.onclick = () => { if (ended) return; active = 1; running = true; draw(); };
+    btnT.onclick = () => { if (ended) return; running = !running; draw(); };
+    btnC.onclick = () => { optIdx = (optIdx + 1) % opts.length; t1 = t2 = opts[optIdx]; active = 1; running = false; ended = false; draw(); };
+    btnR.onclick = () => { t1 = t2 = opts[optIdx]; active = 1; running = false; ended = false; draw(); };
+    draw();
+    const iv = setInterval(() => {
+      if (!running || ended) return;
+      if (active === 1) { t1 = Math.max(0, t1 - 1); if (t1 === 0) { ended = true; running = false; } }
+      else { t2 = Math.max(0, t2 - 1); if (t2 === 0) { ended = true; running = false; } }
+      draw();
+    }, 1000);
     return () => clearInterval(iv);
   };
 

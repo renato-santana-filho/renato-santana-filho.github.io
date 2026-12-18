@@ -3,7 +3,7 @@
 window.PROFILE = {
   name: "Renato Souza Santana Filho",
   short: "Renato Souza Santana Filho",
-  role: { pt: "Engenheiro biomédico · Mestrando na UFU", en: "Biomedical engineer · MSc student at UFU" },
+  role: { pt: "Engenheiro biomédico · Mestrando na Universidade Federal de Uberlândia (UFU)", en: "Biomedical engineer · MSc student at Federal University of Uberlândia (UFU)" },
   bio: {
     pt: "Trabalho entre hardware, modelagem 3D, sinais biomédicos e aplicativos. No mestrado, desenvolvo um sistema de predição de quedas em idosos com IA e monitoramento de sinais vitais.",
     en: "I work across hardware, 3D modeling, biomedical signals and apps. In my MSc I am building a fall-prediction system for older adults using AI and vital-sign monitoring."
@@ -20,14 +20,14 @@ window.PROFILE = {
     { y: "2025–26", t: { pt: "Raft3D · coordenação de projetos em CAD", en: "Raft3D · CAD project coordination" } },
     { y: "2026–", t: { pt: "Mestrado · predição de quedas (CAPES)", en: "MSc · fall prediction (CAPES)" } }
   ],
-  skills: ["Inventor", "Fusion 360", "SolidWorks", "Onshape", "Meshmixer", "Blender", "Impressão 3D", "ESP32", "Arduino", "Python", "R", "Android", "Supabase", "Flutter", "Firebase", "Web"]
+  skills: ["Inventor", "Fusion 360", "SolidWorks", "Onshape", "Meshmixer", "Blender", "Impressão 3D", "KiCad", "EasyEDA", "STM32", "ESP32", "Arduino", "Python", "R", "Android", "Supabase", "Flutter", "Firebase", "Web", "LaTeX", "Office 365"]
 };
 
 window.TABS = [
-  { id: "saude", label: { pt: "Saúde e tecnologia assistiva", en: "Health & assistive tech" }, short: { pt: "Saúde", en: "Health" } },
-  { id: "sinais", label: { pt: "Eletrônica e sinais", en: "Electronics & signals" }, short: { pt: "Sinais", en: "Signals" } },
-  { id: "apps", label: { pt: "Apps e sistemas", en: "Apps & systems" }, short: { pt: "Apps", en: "Apps" } },
-  { id: "hardware", label: { pt: "Hardware e CAD", en: "Hardware & CAD" }, short: { pt: "CAD", en: "CAD" } },
+  { id: "saude", label: { pt: "Saúde e tecnologia assistiva", en: "Health and assistive tech" }, short: { pt: "Saúde", en: "Health" } },
+  { id: "sinais", label: { pt: "Eletrônica e sinais", en: "Electronics and signals" }, short: { pt: "Sinais", en: "Signals" } },
+  { id: "apps", label: { pt: "Apps e sistemas", en: "Apps and systems" }, short: { pt: "Apps", en: "Apps" } },
+  { id: "hardware", label: { pt: "Hardware e CAD", en: "Hardware and CAD" }, short: { pt: "CAD", en: "CAD" } },
   { id: "pesquisa", label: { pt: "Pesquisa", en: "Research" }, short: { pt: "Pesquisa", en: "Research" } }
 ];
 
@@ -87,7 +87,7 @@ window.PROJECTS = [
     solution: { pt: "Sensor de pressão com amplificador de instrumentação, bomba e válvula solenoide controladas por ESP32 e envio dos dados por Wi-Fi a um app. O protótipo é aberto e funcional. Falta calibração clínica.", en: "Pressure sensor with instrumentation amplifier, pump and solenoid valve driven by an ESP32, sending data over Wi-Fi to an app. The open prototype works; clinical calibration is still pending." },
     role: { pt: "Coautor", en: "Co-author" },
     team: { pt: "Primo, L. M.; Rodrigues, R. N.; Santana Filho, R. S.; Soares, A. B.; Oliveira, S. R. J.", en: "Primo, L. M.; Rodrigues, R. N.; Santana Filho, R. S.; Soares, A. B.; Oliveira, S. R. J." },
-    tech: ["ESP32", "Impressão 3D"],
+    tech: ["ESP32", "KiCad", "EasyEDA", "Impressão 3D"],
     links: [{ label: { pt: "Artigo · XVI SEB 2025", en: "Paper · XVI SEB 2025" }, url: "https://doi.org/10.5281/zenodo.17364684" }],
     thumb: { kind: "img", src: I + "pressao-prototipo.webp" },
     stage: { type: "canvas", anim: "osc", note: { pt: "Simulação do método oscilométrico", en: "Simulation of the oscillometric method" },
@@ -117,10 +117,23 @@ window.PROJECTS = [
     solution: { pt: "Placa própria com amplificador de instrumentação, filtros passa-alta e passa-baixa, ADC e microcontrolador, montada em caixa impressa em 3D e com software que mostra o sinal em tempo real.", en: "Custom board with instrumentation amplifier, high- and low-pass filters, ADC and microcontroller, in a 3D-printed case with software that plots the signal live." },
     role: { pt: "Coautor", en: "Co-author" },
     team: { pt: "Lino, S. O.; Santana Filho, R. S.; Primo, L. M.; Souza, M. E. S.; Soares, A. B.; Oliveira, S. R. J.", en: "Lino, S. O.; Santana Filho, R. S.; Primo, L. M.; Souza, M. E. S.; Soares, A. B.; Oliveira, S. R. J." },
-    tech: ["ESP32", "Impressão 3D"],
+    tech: ["ESP32", "KiCad", "EasyEDA", "Impressão 3D"],
     links: [{ label: { pt: "Artigo · XVI SEB 2025", en: "Paper · XVI SEB 2025" }, url: "https://doi.org/10.5281/zenodo.17364012" }],
     thumb: { kind: "img", src: I + "emg-caixa.webp" },
     stage: { type: "gallery", images: [I + "emg-pcb.webp", I + "emg-caixa.webp"], overlay: "emg" }
+  },
+  {
+    id: "xadrez", tab: "sinais", year: "2025",
+    title: { pt: "Relógio digital de xadrez", en: "Digital chess clock" },
+    tagline: { pt: "Sistema embarcado recarregável com STM32, display OLED e interrupções", en: "Rechargeable STM32 embedded system with OLED display and interrupts" },
+    problem: { pt: "Partidas de xadrez (blitz, rápidas e pensadas) exigem controle preciso de tempo por jogador, com pausa, configuração rápida e autonomia sem tomada.", en: "Chess matches (blitz, rapid and classical) require accurate per-player time control, with pause, quick setup and battery autonomy." },
+    solution: { pt: "Firmware em C no STM32F446RE (STM32CubeIDE) com interrupções externas (EXTI) para troca de turno, reset e configuração (3, 5 e 10 min), base de tempo por SysTick, display OLED I2C (SSD1306), telemetria UART, buzzer de fim de tempo e alimentação por bateria LiPo recarregável de 7,4 V.", en: "C firmware on STM32F446RE (STM32CubeIDE) using external interrupts (EXTI) for turn switching, reset and setup (3, 5 and 10 min), SysTick timebase, I2C OLED display (SSD1306), UART telemetry, end-of-time buzzer and rechargeable 7.4 V LiPo battery power." },
+    role: { pt: "Coautor — disciplina de Sistemas Embarcados", en: "Co-author — Embedded Systems course" },
+    team: { pt: "Lopes, G. A. S.; Ribeiro, I. M. S.; Beirigo, M. A.; Santana Filho, R. S.", en: "Lopes, G. A. S.; Ribeiro, I. M. S.; Beirigo, M. A.; Santana Filho, R. S." },
+    tech: ["STM32", "KiCad"],
+    links: [],
+    thumb: { kind: "icon", glyph: "clock" },
+    stage: { type: "chess", note: { pt: "Simulação interativa do firmware STM32 · clique em P1/P2 para alternar o turno", en: "Interactive STM32 firmware simulation · click P1/P2 to switch turns" } }
   },
   {
     id: "eeg", tab: "sinais", year: "2026",
@@ -212,10 +225,25 @@ window.PROJECTS = [
     tech: ["Web"],
     links: [],
     thumb: { kind: "img", src: I + "monstros/D1-forte.webp", contain: true },
-    stage: { type: "widget" }
+    stage: { type: "widget", note: { pt: "Clique no monstrinho para ver a reação · clique no selo para marcar como paga · arraste o dia", en: "Click a monster to see its reaction · click the badge to mark paid · drag the day" } }
   },
 
   /* ───────── HARDWARE ───────── */
+  {
+    id: "deck", tab: "hardware", year: "2026",
+    title: { pt: "Deck externo 3D (13 × 10 m)", en: "3D outdoor deck (13 × 10 m)" },
+    tagline: { pt: "Modelagem estrutural e animação interativa da montagem em 215 peças", en: "Structural modeling and interactive 215-part assembly animation" },
+    problem: { pt: "Estruturas externas em madeira são difíceis de visualizar antes da obra — desde as estacas enterradas até a ordem de montagem e o encaixe no terreno.", en: "Outdoor wooden structures are hard to visualize before construction — from buried foundation piles to assembly order and how the deck fits on site." },
+    solution: { pt: "Modelagem das peças individuais (28 estacas, quadro de base, estrutura, 185 tábuas e corrimão) integrada a uma página 3D interativa com linha do tempo passo a passo, vista explodida, múltiplas câmeras e visualização no cenário do lago com rampa e píer.", en: "Individual part modeling (28 piles, base frame, structure, 185 planks and railings) paired with an interactive 3D web viewer featuring a step-by-step timeline, exploded view, multiple cameras and an on-site lake preview with ramp and pier." },
+    role: { pt: "Autor — modelagem e visualização 3D", en: "Author — 3D modeling and visualization" },
+    team: { pt: "Individual", en: "Individual" },
+    tech: ["Blender", "Fusion 360", "Web"],
+    links: [{ label: { pt: "Abrir simulação 3D ao vivo", en: "Open live 3D simulation" }, url: "https://renagod.github.io/deck/" }],
+    thumb: { kind: "img", src: I + "deck-shot.png" },
+    stage: { type: "live", frame: "browser", variants: [
+      { label: "Deck 3D", url: "https://renagod.github.io/deck/", shot: I + "deck-shot.png" }
+    ] }
+  },
   {
     id: "pcb-pressao", tab: "hardware", year: "2024",
     title: { pt: "Placa do medidor de pressão", en: "BP monitor board" },
@@ -224,7 +252,7 @@ window.PROJECTS = [
     solution: { pt: "Placa dedicada que junta condicionamento do sensor, acionamento da bomba e da válvula e o microcontrolador, montada em caixa impressa em 3D.", en: "Dedicated board combining sensor conditioning, pump and valve drive and the microcontroller, housed in a 3D-printed case." },
     role: { pt: "Coautor", en: "Co-author" },
     team: { pt: "Primo, L. M.; Rodrigues, R. N.; Santana Filho, R. S.", en: "Primo, L. M.; Rodrigues, R. N.; Santana Filho, R. S." },
-    tech: ["ESP32", "Impressão 3D"],
+    tech: ["ESP32", "KiCad", "EasyEDA", "Impressão 3D"],
     links: [{ label: { pt: "Ver projeto completo", en: "See full project" }, url: "#pressao" }],
     thumb: { kind: "img", src: I + "pressao-pcb.webp" },
     stage: { type: "compare", a: { src: I + "pressao-pcb.webp", cap: { pt: "Placa (render)", en: "Board (render)" } }, b: { src: I + "pressao-prototipo.webp", cap: { pt: "Montado", en: "Assembled" } }, extra: [I + "pressao-esquematico.webp", I + "pressao-caixa.webp"] }
@@ -237,7 +265,7 @@ window.PROJECTS = [
     solution: { pt: "Amplificador de instrumentação, filtros passa-alta e passa-baixa e o ESP32 na mesma placa.", en: "Instrumentation amplifier, high- and low-pass filters and the ESP32 on one board." },
     role: { pt: "Coautor", en: "Co-author" },
     team: { pt: "Lino, S. O.; Santana Filho, R. S.; Primo, L. M.; Souza, M. E. S.", en: "Lino, S. O.; Santana Filho, R. S.; Primo, L. M.; Souza, M. E. S." },
-    tech: ["ESP32"],
+    tech: ["ESP32", "KiCad", "EasyEDA"],
     links: [{ label: { pt: "Ver projeto completo", en: "See full project" }, url: "#emg" }],
     thumb: { kind: "img", src: I + "emg-pcb.webp" },
     stage: { type: "gallery", images: [I + "emg-pcb.webp"], contain: true }
@@ -265,7 +293,7 @@ window.PROJECTS = [
     solution: { pt: "Questionário aplicado a ex-alunos, a partir de uma base de 363 evadidos elegíveis, cruzando fatores individuais, internos e externos à universidade.", en: "Survey of former students, drawn from 363 eligible dropouts, crossing individual, internal and external factors." },
     role: { pt: "Primeiro autor", en: "First author" },
     team: { pt: "Santana Filho, R. S. e mais 11 autores (PET Eng. Biomédica)", en: "Santana Filho, R. S. and 11 co-authors (PET Biomedical Eng.)" },
-    tech: ["R"],
+    tech: ["R", "LaTeX"],
     links: [{ label: { pt: "Artigo · XV SEB 2023", en: "Paper · XV SEB 2023" }, url: "https://doi.org/10.5281/zenodo.10140005" }],
     thumb: { kind: "icon", glyph: "bars" },
     stage: { type: "canvas", anim: "evasao", note: { pt: "% dos respondentes que marcaram cada fator", en: "% of respondents who marked each factor" } }
@@ -278,7 +306,7 @@ window.PROJECTS = [
     solution: { pt: "Produção da graduação e do PET, quase toda em equipe, apresentada nos Simpósios de Engenharia Biomédica da UFU e publicada na Springer.", en: "Undergraduate and PET work, mostly in teams, presented at UFU's Biomedical Engineering Symposia and published by Springer." },
     role: { pt: "Autor e coautor", en: "Author and co-author" },
     team: { pt: "Ver lista", en: "See list" },
-    tech: [],
+    tech: ["LaTeX"],
     links: [{ label: { pt: "Currículo Lattes", en: "Lattes CV" }, url: "https://busca-cv-lattes.cnpq.br/curriculo/0408104432461045" }],
     thumb: { kind: "icon", glyph: "book" },
     stage: { type: "pubs" }

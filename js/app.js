@@ -2,10 +2,10 @@
   const P = window.PROJECTS, TABS = window.TABS, PR = window.PROFILE;
   const $ = s => document.querySelector(s);
   const UI = {
-    pt: { search: "Buscar", present: "Apresentar", sProjects: "projetos", sPubs: "publicações", sYears: "anos na área", trajectory: "Trajetória", tools: "Ferramentas", toolsHint: "· clique para filtrar",
+    pt: { search: "Buscar", present: "Apresentar", pause: "Pausar", presentTip: "Modo apresentação: passa os projetos automaticamente (atalho P)", sProjects: "projetos", sPubs: "publicações", sYears: "anos na área", trajectory: "Trajetória", tools: "Ferramentas", toolsHint: "· clique para filtrar",
       paletteHelp: "↑↓ navegar · Enter abrir · Esc fechar · ←→ projetos · 1–5 abas · P apresentar · L idioma", ph: "Buscar projeto, tecnologia ou ano…",
       problem: "Problema", solution: "Solução", role: "Meu papel", team: "Equipe", tech: "Tecnologias", of: "de", noFilter: "nenhum projeto com", extra: "Mais imagens", openNew: "abrir" },
-    en: { search: "Search", present: "Present", sProjects: "projects", sPubs: "publications", sYears: "years in the field", trajectory: "Path", tools: "Tools", toolsHint: "· click to filter",
+    en: { search: "Search", present: "Present", pause: "Pause", presentTip: "Presentation mode: auto-advances through projects (shortcut P)", sProjects: "projects", sPubs: "publications", sYears: "years in the field", trajectory: "Path", tools: "Tools", toolsHint: "· click to filter",
       paletteHelp: "↑↓ move · Enter open · Esc close · ←→ projects · 1–5 tabs · P present · L language", ph: "Search project, technology or year…",
       problem: "Problem", solution: "Solution", role: "My role", team: "Team", tech: "Technologies", of: "of", noFilter: "no project with", extra: "More images", openNew: "open" }
   };
@@ -14,7 +14,8 @@
     cane: '<svg viewBox="0 0 64 64"><circle cx="22" cy="10" r="6"/><path d="M22 16v22l-8 22M22 38l8 22M22 24l14 10M36 34l14 26"/><path d="M42 28c6-4 12-4 18 0M42 22c8-6 16-6 20 0" opacity=".6"/></svg>',
     wave: '<svg viewBox="0 0 64 48"><path d="M2 14c4-8 6 8 10 0s6 8 10 0 6 8 10 0 6 8 10 0 6 8 10 0 6 8 10 0"/><path d="M2 34c8-12 12 12 20 0s12 12 20 0 12 12 20 0" opacity=".6"/></svg>',
     bars: '<svg viewBox="0 0 64 48"><path d="M8 40V28M20 40V12M32 40V20M44 40V6M56 40V24M2 44h60"/></svg>',
-    book: '<svg viewBox="0 0 64 48"><path d="M32 10c-8-6-18-6-28-4v34c10-2 20-2 28 4 8-6 18-6 28-4V6c-10-2-20-2-28 4zM32 10v34"/></svg>'
+    book: '<svg viewBox="0 0 64 48"><path d="M32 10c-8-6-18-6-28-4v34c10-2 20-2 28 4 8-6 18-6 28-4V6c-10-2-20-2-28 4zM32 10v34"/></svg>',
+    clock: '<svg viewBox="0 0 64 48"><rect x="6" y="14" width="52" height="28" rx="6"/><circle cx="21" cy="28" r="7"/><circle cx="43" cy="28" r="7"/><path d="M21 24v4l3 2M43 24v4l3 2M15 10h12M37 10h12"/></svg>'
   };
 
   const st = { lang: localStorage.getItem("lang") || ((navigator.language || "pt").startsWith("pt") ? "pt" : "en"), tab: TABS[0].id, id: null, filter: null, cleanup: null, playing: false };
@@ -27,15 +28,17 @@
   /* ── textos fixos ── */
   function renderStatic() {
     document.documentElement.lang = st.lang === "en" ? "en" : "pt-BR";
-    document.querySelectorAll("[data-i]").forEach(e => { const k = e.dataset.i; e.textContent = k === "name" ? PR.short : k === "role" ? t(PR.role) : k === "bio" ? t(PR.bio) : ui(k) || ""; });
+    document.querySelectorAll("[data-i]").forEach(e => { const k = e.dataset.i; e.textContent = k === "name" ? PR.short : k === "role" ? t(PR.role) : k === "bio" ? t(PR.bio) : k === "present" ? ui(st.playing ? "pause" : "present") : ui(k) || ""; });
+    $("#btnPlay").title = ui("presentTip");
     $("#paletteInput").placeholder = ui("ph");
     $("#timeline").innerHTML = PR.timeline.map(x => `<li><span>${x.y}</span>${t(x.t)}</li>`).join("");
     $("#links").innerHTML = PR.links.map(l => `<a href="${l.url}" target="_blank" rel="noopener">${l.label} ↗</a>`).join("");
     renderSkills(); renderTabs(); renderThumbs(); if (st.id) renderProject(false);
   }
+  const skillLabel = s => st.lang === "en" && s === "Impressão 3D" ? "3D printing" : s;
   function renderSkills() {
     const used = new Set(P.flatMap(p => p.tech));
-    $("#skills").innerHTML = PR.skills.map(s => `<button class="chip${st.filter === s ? " on" : ""}${used.has(s) ? "" : " ghost"}" data-s="${s}" title="${used.has(s) ? "" : (st.lang === "en" ? "Professional experience" : "Experiência profissional")}">${s}</button>`).join("");
+    $("#skills").innerHTML = PR.skills.map(s => `<button class="chip${st.filter === s ? " on" : ""}${used.has(s) ? "" : " ghost"}" data-s="${s}" title="${used.has(s) ? "" : (st.lang === "en" ? "Professional experience" : "Experiência profissional")}">${skillLabel(s)}</button>`).join("");
   }
   $("#skills").addEventListener("click", e => {
     const b = e.target.closest(".chip"); if (!b) return; const s = b.dataset.s;
@@ -46,7 +49,7 @@
 
   /* ── abas e miniaturas ── */
   function renderTabs() {
-    $("#tabs").innerHTML = TABS.map((tb, i) => `<button class="tab${tb.id === st.tab ? " on" : ""}" role="tab" data-tab="${tb.id}"><span class="full">${t(tb.label)}</span><span class="short">${t(tb.short)}</span><em>${inTab(tb.id).length}</em><kbd>${i + 1}</kbd></button>`).join("");
+    $("#tabs").innerHTML = TABS.map(tb => `<button class="tab${tb.id === st.tab ? " on" : ""}" role="tab" data-tab="${tb.id}"><span class="full">${t(tb.label)}</span><span class="short">${t(tb.short)}</span><em>${inTab(tb.id).length}</em></button>`).join("");
   }
   $("#tabs").addEventListener("click", e => { const b = e.target.closest(".tab"); if (b) setTab(b.dataset.tab); });
   function setTab(id, pick = true) {
@@ -68,6 +71,7 @@
     const p = byId(id); if (!p) return;
     if (p.tab !== st.tab) { st.tab = p.tab; renderTabs(); }
     st.id = id; renderThumbs();
+    if (st.playing) playStart = performance.now();
     const run = () => renderProject(true);
     document.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches ? document.startViewTransition(run) : run();
     if (push) history.replaceState(null, "", "#" + id);
@@ -94,7 +98,7 @@
       ${sec("problem", t(p.problem))}
       ${sec("solution", t(p.solution))}
       <div class="role"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg><div><b>${ui("role")}: ${t(p.role)}</b>${t(p.team)}</div></div>
-      ${p.tech.length ? `<div><h4>${ui("tech")}</h4><div class="tech">${p.tech.map(s => `<span class="chip">${s}</span>`).join("")}</div></div>` : ""}
+      ${p.tech.length ? `<div><h4>${ui("tech")}</h4><div class="tech">${p.tech.map(s => `<span class="chip">${skillLabel(s)}</span>`).join("")}</div></div>` : ""}
       <div class="links-out">${p.links.map(l => `<a href="${l.url}" ${l.url.startsWith("#") ? "" : 'target="_blank" rel="noopener"'}><span>${t(l.label)}</span><span>${l.url.startsWith("#") ? "→" : "↗"}</span></a>`).join("")}</div>`;
     document.title = `${t(p.title)} · Renato Souza Santana Filho`;
   }
@@ -106,16 +110,18 @@
   $("[data-home]").addEventListener("click", e => { e.preventDefault(); select(P[0].id); });
 
   /* ── apresentação ── */
-  let playT = 0, playStart = 0; const DUR = 9000;
+  let playT = 0, playStart = 0; const DUR = 6500;
   function play(on) {
     st.playing = on; document.body.classList.toggle("playing", on); cancelAnimationFrame(playT);
-    if (!on) return; playStart = performance.now();
+    const lbl = $("#btnPlay [data-i='present']"); if (lbl) lbl.textContent = ui(on ? "pause" : "present");
     const bar = $("#progress i");
+    if (!on) { bar.style.width = "0%"; return; }
+    playStart = performance.now();
     const loop = now => { const k = (now - playStart) / DUR; bar.style.width = Math.min(100, k * 100) + "%"; if (k >= 1) { stepGlobal(1); playStart = now; } playT = requestAnimationFrame(loop); };
     playT = requestAnimationFrame(loop);
   }
   $("#btnPlay").onclick = () => play(!st.playing);
-  $("#btnLang").onclick = () => { st.lang = st.lang === "pt" ? "en" : "pt"; localStorage.setItem("lang", st.lang); renderStatic(); renderProject(); };
+  $("#btnLang").onclick = () => { st.lang = st.lang === "pt" ? "en" : "pt"; localStorage.setItem("lang", st.lang); renderStatic(); };
 
   /* ── busca (Ctrl+K) ── */
   let pal = [], pi = 0;
