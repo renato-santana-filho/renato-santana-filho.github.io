@@ -360,7 +360,7 @@
       int: { n: en ? "Internal (university)" : "Internos (universidade)", d: [[en ? "Unclear curriculum (PPC)" : "Falta de clareza sobre o PPC", 17.78], [en ? "Lack of teaching training" : "Falta de formação pedagógica", 15.56], [en ? "Outdated curriculum" : "Currículo desatualizado", 11.11], [en ? "Curriculum changes" : "Mudanças no PPC", 11.11], [en ? "Student–teacher relationship" : "Relação aluno–professor", 8.89], [en ? "No institutional support programs" : "Falta de programas institucionais", 6.67]] }
     };
     const box = $("div", ""); box.style.cssText = "position:absolute;inset:0;padding:18px 22px;display:flex;flex-direction:column;gap:12px";
-    const sw = $("div", "variants"); sw.style.cssText = "position:static;flex-direction:row";
+    const sw = $("div", "variants"); sw.style.cssText = "position:static;transform:none;flex-direction:row;flex-wrap:wrap;gap:6px";
     const list = $("div"); list.style.cssText = "flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px";
     box.append(sw, list); layer.appendChild(box);
     const show = key => {

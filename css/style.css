@@ -373,7 +373,7 @@ body.playing .progress{opacity:1}
   .mode-host .chess{padding:50px 10px 10px}
   .chess-unit{padding:12px;gap:10px}
   .emg-flex{font-size:9.5px;padding:3px 8px;top:7px;right:8px}
-  .variants{top:8px;left:50%;transform:translateX(-50%);flex-direction:row;gap:6px}
+  .layer>.variants{top:8px;left:50%;transform:translateX(-50%);flex-direction:row;gap:6px}
   .variants button{padding:5px 10px;font-size:11px;white-space:nowrap}
   .live{padding:48px 12px 12px}
 }
