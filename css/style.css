@@ -285,6 +285,8 @@ body.playing .progress{opacity:1}
 .role{display:flex;gap:10px;align-items:center;padding:9px 11px;border-radius:11px;background:var(--accent-soft)}
 .role svg{width:18px;height:18px;stroke:var(--accent);flex:none}
 .role div{font-size:12.5px;line-height:1.35}.role b{display:block;font-size:13px}
+.coauthor{color:var(--accent);font-weight:600;text-decoration:underline;text-underline-offset:2px;text-decoration-color:rgba(255,90,31,.45);white-space:nowrap;transition:opacity .15s}
+.coauthor:hover{opacity:.78;text-decoration-color:currentColor}
 .tech{display:flex;flex-wrap:wrap;gap:5px}
 .sheet .links-out{display:flex;flex-direction:column;gap:6px;margin-top:auto}
 .sheet .links-out a{display:flex;justify-content:space-between;align-items:center;text-decoration:none;font-size:12.5px;font-weight:600;padding:9px 12px;border-radius:10px;border:1px solid var(--ink);transition:.2s}
@@ -368,6 +370,7 @@ body.playing .progress{opacity:1}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 .chip.ghost{border-style:dashed;color:var(--ink-3)}
 .mode-host{position:absolute;inset:0}
+.mode-host .fit{inset:48px 18px 18px}
 .modes{position:absolute;top:10px;left:12px;z-index:4;display:flex;gap:3px;padding:3px;border-radius:999px;background:rgba(251,249,244,.92);border:1px solid var(--line-2);backdrop-filter:blur(6px)}
 .modes button{border:0;background:none;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:600;color:var(--ink-2)}
 .modes button.on{background:var(--ink);color:var(--paper)}

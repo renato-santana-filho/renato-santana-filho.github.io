@@ -118,12 +118,13 @@
     // ficha
     const tab = TABS.find(x => x.id === p.tab);
     const sec = (k, v) => v ? `<div><h4>${ui(k)}</h4><p>${v}</p></div>` : "";
+    const teamHTML = t(p.team).replace(/Primo, L\. M\./g, `<a class="coauthor" href="https://martins-lucaas.github.io" target="_blank" rel="noopener" title="${st.lang === "en" ? "Portfolio · Lucas Martins Primo" : "Portfólio · Lucas Martins Primo"}">Primo, L. M. ↗</a>`);
     $("#sheet").innerHTML = `
       <div class="meta"><span>${t(tab.label)}</span><b>${p.year}</b></div>
       <p class="tagline">${t(p.tagline)}</p>
       ${sec("problem", t(p.problem))}
       ${sec("solution", t(p.solution))}
-      <div class="role"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg><div><b>${ui("role")}: ${t(p.role)}</b>${t(p.team)}</div></div>
+      <div class="role"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg><div><b>${ui("role")}: ${t(p.role)}</b>${teamHTML}</div></div>
       ${p.tech.length ? `<div><h4>${ui("tech")}</h4><div class="tech">${p.tech.map(s => `<span class="chip">${skillLabel(s)}</span>`).join("")}</div></div>` : ""}
       <div class="links-out">${p.links.map(l => `<a href="${l.url}" ${l.url.startsWith("#") ? "" : 'target="_blank" rel="noopener"'}><span>${t(l.label)}</span><span>${l.url.startsWith("#") ? "→" : "↗"}</span></a>`).join("")}</div>`;
     document.title = `${t(p.title)} · Renato Souza Santana Filho`;

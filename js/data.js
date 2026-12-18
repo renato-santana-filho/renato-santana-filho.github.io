@@ -132,8 +132,11 @@ window.PROJECTS = [
     team: { pt: "Lopes, G. A. S.; Ribeiro, I. M. S.; Beirigo, M. A.; Santana Filho, R. S.", en: "Lopes, G. A. S.; Ribeiro, I. M. S.; Beirigo, M. A.; Santana Filho, R. S." },
     tech: ["STM32", "KiCad"],
     links: [],
-    thumb: { kind: "icon", glyph: "clock" },
-    stage: { type: "chess", note: { pt: "Simulação interativa do firmware STM32 · clique em P1/P2 para alternar o turno", en: "Interactive STM32 firmware simulation · click P1/P2 to switch turns" } }
+    thumb: { kind: "img", src: I + "xadrez-pcb.svg" },
+    stage: { type: "multi", modes: [
+      { label: { pt: "Simulador", en: "Simulator" }, stage: { type: "chess", note: { pt: "Simulação interativa do firmware STM32 · clique em P1/P2 para alternar o turno", en: "Interactive STM32 firmware simulation · click P1/P2 to switch turns" } } },
+      { label: { pt: "Placa (KiCad)", en: "PCB (KiCad)" }, stage: { type: "gallery", images: [I + "xadrez-pcb.svg"], contain: true }, note: { pt: "Placa de 2 camadas (FR4 · 61,7 × 58,8 mm) projetada no KiCad 8 · clique para ampliar", en: "2-layer PCB (FR4 · 61.7 × 58.8 mm) designed in KiCad 8 · click to zoom" } }
+    ] }
   },
   {
     id: "eeg", tab: "sinais", year: "2026",

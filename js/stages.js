@@ -41,26 +41,27 @@
     });
     const stop = canvasLoop(layer, (c, w, h, t) => {
       const k = C(); c.clearRect(0, 0, w, h);
-      const pad = 18, topPad = 48, laneH = (h - 148) / 2, hr = cur.hr + cur.jit * Math.sin(t / 4), T = 60 / hr;
-      const ecg = tt => { const ph = (tt % T) / T; return .12 * g(ph, .15, .025) - .14 * g(ph, .235, .009) + 1 * g(ph, .26, .011) - .28 * g(ph, .285, .01) + .3 * g(ph, .48, .045) + (cur.alert ? .08 * Math.sin(tt * 42) : 0); };
-      const ppg = tt => { const ph = ((tt - .12) % T + T) % T / T; return .9 * g(ph, .32, .085) + .38 * g(ph, .58, .07) + .05 * Math.sin(tt * .9); };
+      const pad = 18, topPad = 48, laneH = (h - 148) / 2, hr = cur.hr, T = 60 / hr;
+      const ecg = tt => { const ph = ((tt % T) + T) % T / T; return .12 * g(ph, .15, .025) - .14 * g(ph, .235, .009) + 1 * g(ph, .26, .011) - .28 * g(ph, .285, .01) + .3 * g(ph, .48, .045) + (cur.alert ? .06 * Math.sin(tt * 38) : 0); };
+      const ppg = tt => { const ph = (((tt - .12) % T) + T) % T / T; return .9 * g(ph, .32, .085) + .38 * g(ph, .58, .07) + .04 * Math.sin(tt * .9); };
       const lanes = [{ f: ecg, col: cur.alert ? "#D93636" : k.accent, name: "ECG · Polar H10", y: topPad }, { f: ppg, col: k.blue, name: "PPG · iSmarch X6", y: topPad + laneH + 12 }];
-      const win = 4, speed = w / win, sweep = (t * speed) % (w - 2 * pad);
+      const gw = w - 2 * pad, win = 4.6, scrollT = t * 0.65;
       lanes.forEach(L => {
-        grid(c, pad, L.y, w - 2 * pad, laneH, 16);
-        c.strokeStyle = L.col; c.lineWidth = 2; c.beginPath(); let started = false;
-        for (let x = 0; x < w - 2 * pad; x += 1.5) {
-          const gap = x > sweep && x < sweep + 26; if (gap) { started = false; continue; }
-          const age = x <= sweep ? sweep - x : sweep + (w - 2 * pad) - x;
-          const v = L.f(t - age / speed), yy = L.y + laneH * .78 - v * laneH * .62;
-          started ? c.lineTo(pad + x, yy) : (c.moveTo(pad + x, yy), started = true);
+        grid(c, pad, L.y, gw, laneH, 16);
+        c.strokeStyle = L.col; c.lineWidth = 2; c.beginPath();
+        for (let x = 0; x <= gw; x += 1.5) {
+          const tt = scrollT - (1 - x / gw) * win;
+          const v = L.f(tt), yy = L.y + laneH * .78 - v * laneH * .62;
+          x ? c.lineTo(pad + x, yy) : c.moveTo(pad + x, yy);
         }
         c.stroke();
-        c.fillStyle = L.col; c.beginPath(); c.arc(pad + sweep, L.y + laneH * .78 - L.f(t) * laneH * .62, 3.5, 0, 7); c.fill();
+        const curY = L.y + laneH * .78 - L.f(scrollT) * laneH * .62;
+        c.fillStyle = L.col; c.beginPath(); c.arc(pad + gw, curY, 3.8, 0, 7); c.fill();
         label(c, L.name, pad + 8, L.y + 16, k.ink);
       });
-      c.textAlign = "right"; label(c, Math.round(hr) + " bpm", w - pad - 8, topPad + 28, cur.alert ? "#D93636" : k.accent, 24, 600);
-      label(c, (cur.alert ? (en ? "FALL ALERT · " : "ALERTA · ") : "") + "RR " + Math.round(T * 1000) + " ms", w - pad - 8, topPad + 46, cur.alert ? "#D93636" : k.ink3, 11, cur.alert ? 600 : 400); c.textAlign = "left";
+      const shownHr = Math.round(hr + Math.sin(t * .7) * (cur.alert ? 2 : 1));
+      c.textAlign = "right"; label(c, shownHr + " bpm", w - pad - 8, topPad + 28, cur.alert ? "#D93636" : k.accent, 24, 600);
+      label(c, (cur.alert ? (en ? "FALL ALERT · " : "ALERTA · ") : "") + "RR " + Math.round(60000 / shownHr) + " ms", w - pad - 8, topPad + 46, cur.alert ? "#D93636" : k.ink3, 11, cur.alert ? 600 : 400); c.textAlign = "left";
       const steps = en ? ["Watch + strap", "BLE", "Android app", "Supabase", cur.alert ? "ALERT!" : "Dashboard"] : ["Relógio + cinta", "BLE", "App Android", "Supabase", cur.alert ? "ALERTA!" : "Painel"];
       const by = h - 64, bw = (w - 2 * pad - 4 * 18) / 5;
       steps.forEach((s, i) => {
@@ -68,7 +69,7 @@
         const hi = cur.alert && i === 4;
         c.fillStyle = hi ? "#D93636" : i === 2 ? k.ink : k.card; c.fill(); c.strokeStyle = hi ? "#D93636" : k.line; c.lineWidth = 1.2; c.stroke();
         c.textAlign = "center"; label(c, s, x + bw / 2, by + 26, (hi || i === 2) ? (hi ? "#fff" : css("--paper")) : k.ink, Math.min(12, bw / 9)); c.textAlign = "left";
-        if (i < 4) { const ax = x + bw, ph = (t * (cur.alert ? 1.8 : .9) + i * .2) % 1; c.strokeStyle = k.line; c.beginPath(); c.moveTo(ax + 2, by + 21); c.lineTo(ax + 16, by + 21); c.stroke(); c.fillStyle = cur.alert ? "#D93636" : k.accent; c.beginPath(); c.arc(ax + 2 + ph * 14, by + 21, 2.6, 0, 7); c.fill(); }
+        if (i < 4) { const ax = x + bw, ph = (t * (cur.alert ? 1.5 : .8) + i * .2) % 1; c.strokeStyle = k.line; c.beginPath(); c.moveTo(ax + 2, by + 21); c.lineTo(ax + 16, by + 21); c.stroke(); c.fillStyle = cur.alert ? "#D93636" : k.accent; c.beginPath(); c.arc(ax + 2 + ph * 14, by + 21, 2.6, 0, 7); c.fill(); }
       });
     });
     layer.appendChild(bar);
@@ -303,31 +304,50 @@
 
   ANIM.eeg = (layer, p, ctx0) => {
     const en = ctx0.lang === "en";
-    const bands = [{ n: "δ delta", f: [1.5, 2.6], a: 1, col: "#7B5CFF" }, { n: en ? "θ theta" : "θ teta", f: [5.2, 6.4], a: .55, col: "#2F5BFF" }, { n: en ? "α alpha" : "α alfa", f: [10, 10], a: 1.25, col: "#FF5A1F" }, { n: "β beta", f: [18, 23], a: .32, col: "#12A06A" }];
-    const bandSig = (b, s) => b.a * (Math.sin(2 * Math.PI * b.f[0] * s) * .6 + Math.sin(2 * Math.PI * b.f[1] * s + 1.3) * .4) * (b.n[0] === "α" ? (.75 + .25 * Math.sin(s * .8)) : 1);
+    const freqs = [10, 15, 20];
+    let stim = 10;
+    const bar = $("div", "stage-ctrls");
+    freqs.forEach((fr, idx) => {
+      const b = $("button", idx === 0 ? "on" : "", `SSVEP ${fr} Hz`);
+      b.onclick = () => { stim = fr; [...bar.children].forEach(x => x.classList.remove("on")); b.classList.add("on"); };
+      bar.appendChild(b);
+    });
+    const bands = [{ n: "δ delta", f: [1.5, 2.6], a: .9, col: "#7B5CFF" }, { n: en ? "θ theta" : "θ teta", f: [5.2, 6.4], a: .5, col: "#2F5BFF" }, { n: en ? "α alpha" : "α alfa", f: [10, 10], a: 1.15, col: "#FF5A1F" }, { n: "β beta", f: [18, 23], a: .45, col: "#12A06A" }];
+    const bandSig = (b, s) => {
+      const isStimBand = (stim === 10 && b.n[0] === "α") || (stim >= 15 && b.n[0] === "β");
+      const amp = isStimBand ? 1.3 : b.a * (b.n[0] === "α" && stim !== 10 ? .45 : 1);
+      const f0 = isStimBand ? stim : b.f[0], f1 = isStimBand ? stim : b.f[1];
+      return amp * (Math.sin(2 * Math.PI * f0 * s) * .65 + Math.sin(2 * Math.PI * f1 * s + 1.3) * .35) * (isStimBand ? (.82 + .18 * Math.sin(s * .8)) : 1);
+    };
     const noise = s => .18 * Math.sin(2 * Math.PI * 37 * s) + .12 * Math.sin(2 * Math.PI * 47.3 * s + 2);
-    return canvasLoop(layer, (c, w, h, t) => {
+    const stop = canvasLoop(layer, (c, w, h, t) => {
       const k = C(); c.clearRect(0, 0, w, h);
-      const narrow = w < 600, lw = narrow ? w - 32 : w * .62, pad = 16, win = 2.5;
-      const rows = 5, rh = (narrow ? h * .62 : h - 30) / rows;
+      const narrow = w < 600, lw = narrow ? w - 32 : w * .62, pad = 16, win = 2.5, topOff = 44;
+      const rows = 5, rh = (narrow ? h * .58 : h - topOff - 16) / rows;
       for (let r = 0; r < rows; r++) {
-        const y = 14 + r * rh, mid = y + rh / 2; grid(c, pad, y + 2, lw, rh - 6, 14);
+        const y = topOff + r * rh, mid = y + rh / 2; grid(c, pad, y + 2, lw, rh - 6, 14);
         const b = r ? bands[r - 1] : null; c.strokeStyle = b ? b.col : k.ink; c.lineWidth = r ? 1.6 : 1.8; c.beginPath();
         for (let x = 0; x <= lw; x += 1.5) { const s = t - win + x / lw * win; const v = b ? bandSig(b, s) : bands.reduce((a, bb) => a + bandSig(bb, s), 0) + noise(s); const yy = mid - v * rh * (r ? .26 : .14); x ? c.lineTo(pad + x, yy) : c.moveTo(pad + x, yy); }
-        c.stroke(); label(c, r ? b.n : (ctx0.lang === "en" ? "raw EEG (Oz)" : "EEG bruto (Oz)"), pad + 6, y + 15, r ? b.col : k.ink, 10.5);
+        c.stroke(); label(c, r ? b.n : (en ? "raw EEG (Oz)" : "EEG bruto (Oz)"), pad + 6, y + 15, r ? b.col : k.ink, 10.5);
       }
       // FFT
-      const fx = narrow ? pad + 26 : lw + 54, fy = narrow ? h * .62 + 34 : 34, fw = narrow ? w - fx - 16 : w - fx - 16, fh = narrow ? h - fy - 30 : h - 80;
+      const fx = narrow ? pad + 26 : lw + 54, fy = narrow ? topOff + h * .58 + 26 : topOff + 20, fw = w - fx - 16, fh = narrow ? h - fy - 28 : h - fy - 42;
       grid(c, fx, fy, fw, fh, 16); c.strokeStyle = k.ink; c.lineWidth = 1; c.beginPath(); c.moveTo(fx, fy); c.lineTo(fx, fy + fh); c.lineTo(fx + fw, fy + fh); c.stroke();
-      label(c, "FFT", fx + 6, fy - 10, k.ink, 11);
-      const spec = fr => bands.reduce((a, b) => a + b.a * (g(fr, b.f[0], .5) * .6 + g(fr, b.f[1], .5) * .4), 0) * (1 + .08 * Math.sin(t * 3 + fr)) + .05 + .04 / (1 + fr * .2);
+      label(c, "FFT", fx + 6, fy - 8, k.ink, 11);
+      const spec = fr => {
+        const base = bands.reduce((a, b) => a + (b.a * .45) * (g(fr, b.f[0], .6) * .6 + g(fr, b.f[1], .6) * .4), 0);
+        const ssvep = 1.25 * g(fr, stim, .48) + 0.35 * g(fr, stim * 2, .55);
+        return (base + ssvep) * (1 + .07 * Math.sin(t * 3 + fr)) + .05 + .04 / (1 + fr * .2);
+      };
       let peak = 0; c.beginPath();
-      for (let fr = 0; fr <= 30; fr += .25) { const v = spec(fr), x = fx + fr / 30 * fw, y = fy + fh - v / 1.5 * fh * .95; fr ? c.lineTo(x, y) : c.moveTo(x, y); if (fr > 8 && fr < 12 && v > peak) peak = v; }
+      for (let fr = 0; fr <= 30; fr += .25) { const v = spec(fr), x = fx + fr / 30 * fw, y = fy + fh - Math.min(1.55, v) / 1.6 * fh * .95; fr ? c.lineTo(x, y) : c.moveTo(x, y); if (Math.abs(fr - stim) < 1.2 && v > peak) peak = v; }
       c.lineTo(fx + fw, fy + fh); c.lineTo(fx, fy + fh); c.closePath(); const gr = c.createLinearGradient(0, fy, 0, fy + fh); gr.addColorStop(0, "rgba(255,90,31,.35)"); gr.addColorStop(1, "rgba(255,90,31,.03)"); c.fillStyle = gr; c.fill(); c.strokeStyle = k.accent; c.lineWidth = 1.8; c.stroke();
       [0, 10, 20, 30].forEach(fr => { c.textAlign = "center"; label(c, fr + " Hz", fx + fr / 30 * fw, fy + fh + 14, k.ink3, 9.5, 400); });
-      const px = fx + 10 / 30 * fw, py = fy + fh - peak / 1.5 * fh * .95; c.fillStyle = k.ink; c.beginPath(); c.arc(px, py, 4, 0, 7); c.fill();
-      c.textAlign = "left"; label(c, ctx0.lang === "en" ? "peak 10 Hz" : "pico 10 Hz", px + 8, py - 6, k.ink, 10.5);
+      const px = fx + stim / 30 * fw, py = fy + fh - Math.min(1.55, peak) / 1.6 * fh * .95; c.fillStyle = k.ink; c.beginPath(); c.arc(px, py, 4, 0, 7); c.fill();
+      c.textAlign = stim >= 20 ? "right" : "left"; label(c, (en ? "peak " : "pico ") + stim + " Hz", stim >= 20 ? px - 8 : px + 8, py - 6, k.ink, 10.5); c.textAlign = "left";
     });
+    layer.appendChild(bar);
+    return stop;
   };
 
   ANIM.evasao = (layer, p, ctx0) => {
@@ -421,6 +441,9 @@
       const prev = $("button", "snav prev", '<svg viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></svg>');
       const next = $("button", "snav next", '<svg viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></svg>');
       prev.onclick = () => go(i - 1); next.onclick = () => go(i + 1);
+      let sx = 0;
+      media.addEventListener("pointerdown", e => { sx = e.clientX; });
+      media.addEventListener("pointerup", e => { if (!sx) return; const dx = e.clientX - sx; sx = 0; if (Math.abs(dx) > 45) go(dx < 0 ? i + 1 : i - 1); });
       media.append(prev, next);
       go(0);
     }
@@ -468,6 +491,9 @@
       const prev = $("button", "snav prev", '<svg viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></svg>');
       const next = $("button", "snav next", '<svg viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></svg>');
       prev.onclick = () => go(i - 1); next.onclick = () => go(i + 1);
+      let sx = 0;
+      box.addEventListener("pointerdown", e => { sx = e.clientX; });
+      box.addEventListener("pointerup", e => { if (!sx) return; const dx = e.clientX - sx; sx = 0; if (Math.abs(dx) > 45) go(dx < 0 ? i + 1 : i - 1); });
       layer.append(dots, prev, next);
     }
     go(0);
