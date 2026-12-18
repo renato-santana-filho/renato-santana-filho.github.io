@@ -15,7 +15,7 @@ window.PROFILE = {
     { label: "GitHub", url: "https://github.com/renato-santana-filho" }
   ],
   timeline: [
-    { y: "2021–25", t: { pt: "Engenharia Biomédica · UFU", en: "BSc Biomedical Eng. · UFU" } },
+    { y: "2021–25", t: { pt: "Engenharia Biomédica · Universidade Federal de Uberlândia (UFU)", en: "BSc Biomedical Eng. · Federal University of Uberlândia (UFU)" } },
     { y: "2022–25", t: { pt: "PET Engenharia Biomédica", en: "PET Biomedical Eng. (tutorial program)" } },
     { y: "2024–25", t: { pt: "EyePro · P&D de protótipos em oftalmologia", en: "EyePro · ophthalmic prototype R&D" } },
     { y: "2025–26", t: { pt: "Raft3D · coordenação de projetos em CAD", en: "Raft3D · CAD project coordination" } },
